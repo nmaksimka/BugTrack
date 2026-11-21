@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Уведомления')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(null, 'notifications')}"></aside>
+    <main class="content narrow">
+        <div class="crumb">Рабочее пространство</div>
+        <div class="page-head">
+            <div>
+                <h1>Уведомления</h1>
+                <p class="subtitle">Последние 50 событий по вашим багам</p>
+            </div>
+            <form th:action="@{/notifications/read-all}" method="post" th:if="${unreadNotifications > 0}">
+                <button type="submit" class="btn">Прочитать все</button>
+            </form>
+        </div>
+        <div class="empty" th:if="${notifications.isEmpty()}">Уведомлений пока нет</div>
+        <form class="notification" th:each="n : ${notifications}" th:classappend="${!n.read} ? 'unread'"
+              th:action="@{/notifications/{id}/open(id=${n.id})}" method="post">
+            <button type="submit">
+                <span th:text="${n.text}">Вам назначен баг BT-1</span>
+                <span class="muted" th:text="${#temporals.format(n.createdAt, 'd MMM, HH:mm')}">сегодня</span>
+            </button>
+        </form>
+    </main>
+</div>
+</body>
+</html>
