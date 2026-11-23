@@ -84,10 +84,45 @@ class BugTest {
         Bug bug = newBug();
         bug.requestClarification();
 
-        bug.edit(new BugDescription("Новое", null, "шаги", "ждём", "видим", "Chrome"));
+        bug.edit(tester, new BugDescription("Новое", null, "шаги", "ждём", "видим", "Chrome"));
 
         assertThat(bug.getStatus()).isEqualTo(BugStatus.NEW);
         assertThat(bug.getTitle()).isEqualTo("Новое");
+    }
+
+    @Test
+    void onlyAuthorEditsAndOnlyBeforeAcceptance() {
+        Bug bug = newBug();
+
+        assertThat(bug.canBeEditedBy(tester)).isTrue();
+        assertThat(bug.canBeEditedBy(developer)).isFalse();
+        assertThatThrownBy(() -> bug.edit(developer, description())).isInstanceOf(DomainException.class);
+
+        bug.accept(Priority.HIGH, Severity.MAJOR, null, developer);
+
+        assertThat(bug.canBeEditedBy(tester)).isFalse();
+    }
+
+    @Test
+    void acceptedBugWithoutAssigneeCanBeTakenByAnyDeveloper() {
+        Bug bug = newBug();
+        bug.accept(Priority.LOW, Severity.MINOR, null, null);
+
+        assertThat(bug.canBeTakenBy(developer)).isTrue();
+        assertThat(bug.canBeTakenBy(otherDeveloper)).isTrue();
+        assertThat(bug.canBeTakenBy(tester)).isFalse();
+
+        bug.startWork(developer);
+
+        assertThat(bug.canBeTakenBy(otherDeveloper)).isFalse();
+    }
+
+    @Test
+    void wrongVersionIsStale() {
+        Bug bug = newBug();
+
+        bug.requireVersion(0);
+        assertThatThrownBy(() -> bug.requireVersion(1)).isInstanceOf(StaleBugException.class);
     }
 
     @Test
@@ -95,7 +130,7 @@ class BugTest {
         Bug bug = inReview();
         bug.close();
 
-        assertThatThrownBy(() -> bug.edit(description())).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> bug.edit(tester, description())).isInstanceOf(DomainException.class);
     }
 
     @Test

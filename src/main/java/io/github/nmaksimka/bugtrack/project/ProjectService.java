@@ -83,6 +83,24 @@ public class ProjectService {
                 bugs.countOpen(project.getId(), FINAL_STATUSES), me.getRoles(), members);
     }
 
+    @Transactional
+    public Project lockForNewBug(UUID projectId) {
+        return projects.findForUpdate(projectId).orElseThrow(() -> new NotFoundException("Проект не найден"));
+    }
+
+    @Transactional(readOnly = true)
+    public ProjectRef ref(UUID userId, UUID projectId) {
+        Membership me = requireMembership(userId, projectId);
+        Project project = me.getProject();
+        List<MemberView> members = project.getActiveMemberships().stream()
+                .map(m -> new MemberView(m.getId(), m.getUser().getName(), m.getUser().getEmail(), m.getRoles()))
+                .toList();
+        return new ProjectRef(project.getId(), project.getName(), project.getKey(), me.getId(), members);
+    }
+
+    public record ProjectRef(UUID id, String name, String key, UUID myMembershipId, List<MemberView> members) {
+    }
+
     public record ProjectSummary(UUID id, String name, String key, LocalDate deadline,
                                  long openBugs, Set<ProjectRole> myRoles) {
     }

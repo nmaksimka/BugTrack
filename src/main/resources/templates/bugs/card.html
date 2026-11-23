@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${card.code} + ' · ' + ${card.title})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+    <main class="content">
+        <div class="crumb">
+            <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Веб-портал</a> · Баги
+        </div>
+        <div class="page-head">
+            <div>
+                <div class="bug-code" th:text="${card.code}">BT-142</div>
+                <h1 th:text="${card.title}">Не сохраняется профиль</h1>
+                <div class="row-meta">
+                    <span th:replace="~{layout :: status(${card.status})}"></span>
+                    <span class="tag warn" th:if="${card.returned}">возвращён на доработку</span>
+                    <span th:text="'создал ' + ${card.author} + ' · ' + ${#temporals.format(card.createdAt, 'd MMM, HH:mm')}">создала Анна</span>
+                </div>
+            </div>
+            <div class="head-actions">
+                <a class="btn primary" th:if="${card.can.triage}" th:href="@{/bugs/{id}/triage(id=${card.id})}">Провести триаж</a>
+                <form th:if="${card.can.takeToWork}" th:action="@{/bugs/{id}/take(id=${card.id})}" method="post">
+                    <input type="hidden" name="version" th:value="${card.version}">
+                    <button type="submit" class="btn primary">Взять в работу</button>
+                </form>
+                <a class="btn" th:if="${card.can.edit}" th:href="@{/bugs/{id}/edit(id=${card.id})}">Изменить описание</a>
+            </div>
+        </div>
+
+        <div th:replace="~{layout :: flash}"></div>
+
+        <div class="card-grid">
+            <div class="card-main">
+                <section class="panel">
+                    <h2>Описание</h2>
+                    <dl class="facts wide">
+                        <dt>Шаги</dt>
+                        <dd class="pre" th:text="${card.steps}">Открыть профиль → сохранить</dd>
+                        <dt>Ожидаемый результат</dt>
+                        <dd class="pre" th:text="${card.expected}">Сохранено</dd>
+                        <dt>Фактический результат</dt>
+                        <dd class="pre" th:text="${card.actual}">Не сохранено</dd>
+                        <dt>Окружение</dt>
+                        <dd th:text="${card.environment}">Windows 11 · Chrome</dd>
+                        <th:block th:if="${card.description != null}">
+                            <dt>Дополнительно</dt>
+                            <dd class="pre" th:text="${card.description}">…</dd>
+                        </th:block>
+                    </dl>
+                    <div class="files" th:unless="${card.files.isEmpty()}">
+                        <a class="file" th:each="f : ${card.files}" th:href="@{/attachments/{id}(id=${f.id})}" target="_blank">
+                            <img th:if="${f.image}" th:src="@{/attachments/{id}(id=${f.id})}" alt="" loading="lazy">
+                            <span class="file-name" th:text="${f.name}">screen.png</span>
+                            <span class="muted" th:text="${f.sizeText()}">120 КБ</span>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Комментарии <span class="count" th:text="${card.comments.size()}">1</span></h2>
+                    <div class="empty" th:if="${card.comments.isEmpty()}">Комментариев пока нет</div>
+                    <article class="comment" th:each="c : ${card.comments}" th:classappend="${c.obstacle} ? 'obstacle'">
+                        <div class="comment-head">
+                            <strong th:text="${c.author}">Анна</strong>
+                            <span class="muted" th:text="${#temporals.format(c.createdAt, 'd MMM, HH:mm')}">сегодня</span>
+                            <span class="tag warn" th:if="${c.obstacle}">препятствие</span>
+                        </div>
+                        <p class="pre" th:text="${c.text}">Ошибка повторяется</p>
+                        <div class="files" th:unless="${c.files.isEmpty()}">
+                            <a class="file" th:each="f : ${c.files}" th:href="@{/attachments/{id}(id=${f.id})}" target="_blank">
+                                <img th:if="${f.image}" th:src="@{/attachments/{id}(id=${f.id})}" alt="" loading="lazy">
+                                <span class="file-name" th:text="${f.name}">log.txt</span>
+                                <span class="muted" th:text="${f.sizeText()}">2 КБ</span>
+                            </a>
+                        </div>
+                    </article>
+                    <form class="form comment-form" th:action="@{/bugs/{id}/comments(id=${card.id})}" method="post"
+                          enctype="multipart/form-data">
+                        <label class="field">
+                            <span>Новый комментарий</span>
+                            <textarea name="text" rows="3" maxlength="5000" required></textarea>
+                        </label>
+                        <div class="field-row align-end">
+                            <label class="field grow">
+                                <span>Файлы <em class="muted">до 5 по 10 МБ</em></span>
+                                <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.txt,.log,.pdf,.zip">
+                            </label>
+                            <button type="submit" class="btn primary">Отправить</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel">
+                    <h2>История</h2>
+                    <ol class="timeline">
+                        <li th:each="h : ${card.history}">
+                            <div>
+                                <strong th:text="${h.action}">Баг создан</strong>
+                                <span class="change" th:if="${h.oldValue != null or h.newValue != null}">
+                                    <span th:if="${h.oldValue != null}" th:text="${h.oldValue}">Новый</span>
+                                    <span th:if="${h.oldValue != null and h.newValue != null}">→</span>
+                                    <span th:if="${h.newValue != null}" th:text="${h.newValue}">Назначен</span>
+                                </span>
+                            </div>
+                            <div class="muted" th:text="${h.author} + ' · ' + ${#temporals.format(h.createdAt, 'd MMM, HH:mm')}">Сергей · вчера</div>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+
+            <div class="card-side">
+                <section class="panel">
+                    <h2>Детали</h2>
+                    <dl class="facts">
+                        <dt>Приоритет</dt>
+                        <dd><span th:replace="~{layout :: priority(${card.priority})}"></span></dd>
+                        <dt>Серьёзность</dt>
+                        <dd th:text="${card.severity.title}">Значительная</dd>
+                        <dt>Исполнитель</dt>
+                        <dd th:text="${card.assignee} ?: 'не назначен'">Иван Петров</dd>
+                        <dt>Срок</dt>
+                        <dd th:classappend="${card.overdue} ? 'overdue'"
+                            th:text="${card.deadline != null} ? ${#temporals.format(card.deadline, 'd MMMM yyyy')} + (${card.overdue} ? ' · просрочен' : '') : '—'">—</dd>
+                        <dt>Изменён</dt>
+                        <dd th:text="${#temporals.format(card.updatedAt, 'd MMM, HH:mm')}">сегодня</dd>
+                    </dl>
+                </section>
+
+                <section class="panel" th:unless="${card.decisions.isEmpty()}">
+                    <h2>Решения триажа</h2>
+                    <div class="decision" th:each="t : ${card.decisions}">
+                        <strong th:text="${t.decision.title}">Принят</strong>
+                        <span class="muted" th:text="${t.author} + ' · ' + ${#temporals.format(t.decidedAt, 'd MMM')}">Сергей</span>
+                        <p class="pre" th:if="${t.reason != null}" th:text="${t.reason}">Причина</p>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Связанные баги</h2>
+                    <div class="empty" th:if="${card.links.isEmpty()}">Связей нет</div>
+                    <a class="link-row" th:each="l : ${card.links}" th:href="@{/bugs/{id}(id=${l.bugId})}">
+                        <span class="muted" th:text="${l.relation}">Связан</span>
+                        <span><strong th:text="${l.code}">BT-12</strong> <span th:text="${l.title}">…</span></span>
+                        <span th:replace="~{layout :: status(${l.status})}"></span>
+                    </a>
+                    <form class="form link-form" th:if="${card.can.link}" th:action="@{/bugs/{id}/links(id=${card.id})}" method="post">
+                        <div class="field-row">
+                            <label class="field">
+                                <span>Связь</span>
+                                <select name="type">
+                                    <option th:each="t : ${linkTypes}" th:value="${t}" th:text="${t.title}">Связан</option>
+                                </select>
+                            </label>
+                            <label class="field grow">
+                                <span>С багом</span>
+                                <input type="text" name="target" th:placeholder="${project.key} + '-12'" maxlength="20" required>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn">Связать</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

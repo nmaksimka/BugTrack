@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Доска · ' + ${project.name})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'board')}"></aside>
+    <main class="content wide">
+        <div class="crumb" th:text="${project.name}">Веб-портал</div>
+        <div class="page-head">
+            <div>
+                <h1>Доска</h1>
+                <p class="subtitle">Открытые баги по статусам и закрытые за последние 14 дней</p>
+            </div>
+            <a class="btn primary" th:href="@{/projects/{id}/bugs/new(id=${project.id})}">Создать баг</a>
+        </div>
+        <div class="board">
+            <section class="board-col" th:each="col : ${columns}">
+                <header>
+                    <span th:replace="~{layout :: status(${col.key})}"></span>
+                    <span class="count" th:text="${col.value.size()}">3</span>
+                </header>
+                <div class="empty small" th:if="${col.value.isEmpty()}">Пусто</div>
+                <a class="board-card" th:each="b : ${col.value}" th:href="@{/bugs/{id}(id=${b.id})}">
+                    <span class="muted code" th:text="${b.code}">BT-1</span>
+                    <span class="board-title" th:text="${b.title}">Ошибка входа</span>
+                    <span class="row-meta">
+                        <span th:replace="~{layout :: priority(${b.priority})}"></span>
+                        <span th:if="${b.assignee != null}" th:text="${b.assignee}">Иван</span>
+                        <span class="overdue" th:if="${b.overdue}">просрочен</span>
+                        <span class="tag warn" th:if="${b.returned}">возвращён</span>
+                    </span>
+                </a>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

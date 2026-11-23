@@ -36,5 +36,14 @@
     </div>
 </aside>
 
+<span th:fragment="status(s)" class="status" th:classappend="${'s-' + s.name().toLowerCase()}" th:text="${s.title}">Новый</span>
+
+<span th:fragment="priority(p)" class="prio" th:classappend="${'p-' + p.name().toLowerCase()}" th:text="${p.title}">Высокий</span>
+
+<th:block th:fragment="flash">
+    <div class="alert ok" th:if="${success}" th:text="${success}">Сохранено</div>
+    <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
+</th:block>
+
 </body>
 </html>

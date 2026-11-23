@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Баги · ' + ${project.name})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+    <main class="content">
+        <div class="crumb" th:text="${project.name}">Веб-портал</div>
+        <div class="page-head">
+            <div>
+                <h1>Баги</h1>
+                <p class="subtitle" th:text="${bugs.totalElements} + ' найдено'">12 найдено</p>
+            </div>
+            <a class="btn primary" th:href="@{/projects/{id}/bugs/new(id=${project.id})}">Создать баг</a>
+        </div>
+
+        <form class="filters" method="get" th:action="@{/projects/{id}/bugs(id=${project.id})}">
+            <label class="field grow">
+                <span>Поиск</span>
+                <input type="search" name="q" th:value="${q}" placeholder="Заголовок или номер, например BT-12">
+            </label>
+            <label class="field">
+                <span>Статус</span>
+                <select name="status">
+                    <option value="open" th:selected="${status == 'open'}">Открытые</option>
+                    <option value="all" th:selected="${status == 'all'}">Все</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.title}"
+                            th:selected="${status == s.name()}">Новый</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Приоритет</span>
+                <select name="priority">
+                    <option value="">Любой</option>
+                    <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.title}"
+                            th:selected="${priority == p}">Высокий</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Исполнитель</span>
+                <select name="assignee">
+                    <option value="">Любой</option>
+                    <option value="me" th:selected="${assignee == 'me'}">Мои</option>
+                    <option th:each="m : ${project.members}" th:value="${m.membershipId}" th:text="${m.name}"
+                            th:selected="${assignee == m.membershipId.toString()}">Иван</option>
+                </select>
+            </label>
+            <div class="filter-actions">
+                <button type="submit" class="btn">Показать</button>
+            </div>
+        </form>
+
+        <div class="empty" th:if="${bugs.isEmpty()}">
+            Багов по этим условиям нет. Измените фильтр или создайте баг.
+        </div>
+
+        <div class="table-wrap" th:unless="${bugs.isEmpty()}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Заголовок</th>
+                    <th>Статус</th>
+                    <th>Приоритет</th>
+                    <th>Серьёзность</th>
+                    <th>Исполнитель</th>
+                    <th>Срок</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bugs.content}">
+                    <td class="code"><a th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.code}">BT-142</a></td>
+                    <td>
+                        <a class="title-link" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">Не работает поиск</a>
+                        <span class="tag warn" th:if="${b.returned}">возвращён</span>
+                    </td>
+                    <td><span th:replace="~{layout :: status(${b.status})}"></span></td>
+                    <td><span th:replace="~{layout :: priority(${b.priority})}"></span></td>
+                    <td class="muted" th:text="${b.severity.title}">Значительная</td>
+                    <td th:text="${b.assignee} ?: '—'">Иван Петров</td>
+                    <td th:classappend="${b.overdue} ? 'overdue'"
+                        th:text="${b.deadline != null} ? ${#temporals.format(b.deadline, 'd MMM')} : '—'">28 нояб</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pager" th:if="${bugs.totalPages > 1}">
+            <a class="btn" th:if="${bugs.hasPrevious()}"
+               th:href="@{/projects/{id}/bugs(id=${project.id}, q=${q}, status=${status}, priority=${priority}, assignee=${assignee}, page=${bugs.number - 1})}">Назад</a>
+            <span class="muted" th:text="'Страница ' + ${bugs.number + 1} + ' из ' + ${bugs.totalPages}">Страница 1 из 3</span>
+            <a class="btn" th:if="${bugs.hasNext()}"
+               th:href="@{/projects/{id}/bugs(id=${project.id}, q=${q}, status=${status}, priority=${priority}, assignee=${assignee}, page=${bugs.number + 1})}">Дальше</a>
+        </nav>
+    </main>
+</div>
+</body>
+</html>

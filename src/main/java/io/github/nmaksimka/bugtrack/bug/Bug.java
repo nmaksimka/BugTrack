@@ -4,6 +4,7 @@ import io.github.nmaksimka.bugtrack.common.BaseEntity;
 import io.github.nmaksimka.bugtrack.common.DomainException;
 import io.github.nmaksimka.bugtrack.project.Membership;
 import io.github.nmaksimka.bugtrack.project.Project;
+import io.github.nmaksimka.bugtrack.project.ProjectRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -95,8 +96,10 @@ public class Bug extends BaseEntity {
         applyDescription(description);
     }
 
-    public void edit(BugDescription description) {
-        requireNotFinal();
+    public void edit(Membership editor, BugDescription description) {
+        if (!canBeEditedBy(editor)) {
+            throw new DomainException("Изменить описание может только автор, пока баг не принят");
+        }
         applyDescription(description);
         if (status == BugStatus.NEEDS_INFO) {
             status = BugStatus.NEW;
@@ -178,6 +181,22 @@ public class Bug extends BaseEntity {
         this.priority = priority;
         this.deadline = deadline;
         touch();
+    }
+
+    public boolean canBeEditedBy(Membership member) {
+        return author.getId().equals(member.getId())
+                && (status == BugStatus.NEW || status == BugStatus.NEEDS_INFO);
+    }
+
+    public boolean canBeTakenBy(Membership member) {
+        return status == BugStatus.ASSIGNED && member.has(ProjectRole.DEVELOPER)
+                && (assignee == null || assignee.getId().equals(member.getId()));
+    }
+
+    public void requireVersion(long expected) {
+        if (version != expected) {
+            throw new StaleBugException();
+        }
     }
 
     public boolean isOverdue(LocalDate today) {

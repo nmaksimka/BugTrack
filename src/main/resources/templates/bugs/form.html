@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${editing == null} ? 'Новый баг' : 'Изменить ' + ${editing.code})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+    <main class="content narrow">
+        <div class="crumb">
+            <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Веб-портал</a>
+            <th:block th:if="${editing != null}"> · <a th:href="@{/bugs/{id}(id=${editing.id})}" th:text="${editing.code}">BT-1</a></th:block>
+        </div>
+        <h1 th:text="${editing == null} ? 'Создать баг' : 'Изменить описание'">Создать баг</h1>
+        <p class="subtitle" th:if="${editing == null}">Опишите ошибку так, чтобы её можно было повторить</p>
+        <p class="subtitle" th:if="${editing != null and editing.status.name() == 'NEEDS_INFO'}">
+            Тимлид запросил уточнение. После сохранения баг снова уйдёт на триаж.
+        </p>
+
+        <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
+
+        <form th:object="${form}" method="post" class="form panel" novalidate
+              th:action="${editing == null} ? @{/projects/{id}/bugs(id=${project.id})} : @{/bugs/{id}/edit(id=${editing.id})}"
+              th:attr="enctype=${editing == null} ? 'multipart/form-data' : 'application/x-www-form-urlencoded'">
+            <input type="hidden" name="version" th:if="${editing != null}" th:value="${version}">
+
+            <label class="field" th:classappend="${#fields.hasErrors('title')} ? 'invalid'">
+                <span>Заголовок</span>
+                <input type="text" th:field="*{title}" maxlength="200" placeholder="Не сохраняется профиль">
+                <small th:errors="*{title}"></small>
+            </label>
+            <label class="field" th:classappend="${#fields.hasErrors('steps')} ? 'invalid'">
+                <span>Шаги воспроизведения</span>
+                <textarea th:field="*{steps}" rows="4" placeholder="1. Открыть профиль&#10;2. Изменить имя&#10;3. Нажать «Сохранить»"></textarea>
+                <small th:errors="*{steps}"></small>
+            </label>
+            <div class="field-row">
+                <label class="field grow" th:classappend="${#fields.hasErrors('expected')} ? 'invalid'">
+                    <span>Ожидаемый результат</span>
+                    <textarea th:field="*{expected}" rows="3" placeholder="Изменения сохранены"></textarea>
+                    <small th:errors="*{expected}"></small>
+                </label>
+                <label class="field grow" th:classappend="${#fields.hasErrors('actual')} ? 'invalid'">
+                    <span>Фактический результат</span>
+                    <textarea th:field="*{actual}" rows="3" placeholder="Имя осталось прежним"></textarea>
+                    <small th:errors="*{actual}"></small>
+                </label>
+            </div>
+            <label class="field" th:classappend="${#fields.hasErrors('environment')} ? 'invalid'">
+                <span>Окружение</span>
+                <input type="text" th:field="*{environment}" placeholder="Windows 11 · Chrome 131 · тестовая среда">
+                <small th:errors="*{environment}"></small>
+            </label>
+            <label class="field" th:classappend="${#fields.hasErrors('description')} ? 'invalid'">
+                <span>Дополнительно <em class="muted">необязательно</em></span>
+                <textarea th:field="*{description}" rows="3"></textarea>
+                <small th:errors="*{description}"></small>
+            </label>
+
+            <div class="field-row" th:if="${editing == null}">
+                <label class="field grow" th:classappend="${#fields.hasErrors('priority')} ? 'invalid'">
+                    <span>Приоритет</span>
+                    <select th:field="*{priority}">
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.title}">Высокий</option>
+                    </select>
+                    <small th:errors="*{priority}"></small>
+                </label>
+                <label class="field grow" th:classappend="${#fields.hasErrors('severity')} ? 'invalid'">
+                    <span>Серьёзность</span>
+                    <select th:field="*{severity}">
+                        <option th:each="s : ${severities}" th:value="${s}" th:text="${s.title}">Значительная</option>
+                    </select>
+                    <small th:errors="*{severity}"></small>
+                </label>
+            </div>
+
+            <label class="field" th:if="${editing == null}">
+                <span>Вложения <em class="muted">до 5 файлов по 10 МБ: png, jpg, gif, txt, log, pdf, zip</em></span>
+                <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.txt,.log,.pdf,.zip">
+            </label>
+
+            <div class="actions">
+                <button type="submit" class="btn primary" th:text="${editing == null} ? 'Создать баг' : 'Сохранить'">Создать баг</button>
+                <a class="btn" th:href="${editing == null} ? @{/projects/{id}/bugs(id=${project.id})} : @{/bugs/{id}(id=${editing.id})}">Отмена</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>
