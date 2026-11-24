@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Триаж ' + ${card.code})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+    <main class="content">
+        <div class="crumb">
+            <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Веб-портал</a> ·
+            <a th:href="@{/bugs/{id}(id=${card.id})}" th:text="${card.code}">BT-1</a>
+        </div>
+        <h1>Триаж</h1>
+        <p class="subtitle" th:text="${card.code} + ' · ' + ${card.title}">BT-1 · Ошибка входа</p>
+
+        <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
+
+        <div class="columns">
+            <section class="panel">
+                <h2>Что сообщил автор</h2>
+                <dl class="facts wide">
+                    <dt>Автор</dt>
+                    <dd th:text="${card.author}">Анна</dd>
+                    <dt>Шаги</dt>
+                    <dd class="pre" th:text="${card.steps}">…</dd>
+                    <dt>Ожидаемый результат</dt>
+                    <dd class="pre" th:text="${card.expected}">…</dd>
+                    <dt>Фактический результат</dt>
+                    <dd class="pre" th:text="${card.actual}">…</dd>
+                    <dt>Окружение</dt>
+                    <dd th:text="${card.environment}">…</dd>
+                    <dt>Автор оценил</dt>
+                    <dd th:text="${card.priority.title} + ' приоритет · ' + ${card.severity.title}">…</dd>
+                </dl>
+            </section>
+
+            <section class="panel">
+                <h2>Решение</h2>
+                <form th:action="@{/bugs/{id}/triage(id=${card.id})}" th:object="${form}" method="post" class="form triage-form" novalidate>
+                    <input type="hidden" th:field="*{version}">
+                    <div class="choice-group">
+                        <label class="choice" th:each="d : ${decisions}">
+                            <input type="radio" th:field="*{decision}" th:value="${d}">
+                            <span th:text="${d.title}">Принят</span>
+                        </label>
+                    </div>
+                    <small class="error-text" th:errors="*{decision}"></small>
+
+                    <fieldset class="when when-accepted">
+                        <div class="field-row">
+                            <label class="field grow">
+                                <span>Приоритет</span>
+                                <select th:field="*{priority}">
+                                    <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.title}">Высокий</option>
+                                </select>
+                            </label>
+                            <label class="field grow">
+                                <span>Серьёзность</span>
+                                <select th:field="*{severity}">
+                                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s.title}">Критическая</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="field-row">
+                            <label class="field grow">
+                                <span>Исполнитель</span>
+                                <select th:field="*{assigneeId}">
+                                    <option value="">Пока без исполнителя</option>
+                                    <option th:each="d : ${developers}" th:value="${d.membershipId}" th:text="${d.name}">Иван</option>
+                                </select>
+                            </label>
+                            <label class="field grow">
+                                <span>Срок</span>
+                                <input type="date" th:field="*{deadline}">
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="when when-duplicate">
+                        <label class="field">
+                            <span>Дубликат какого бага</span>
+                            <input type="text" th:field="*{duplicateOf}" th:placeholder="${project.key} + '-12'" maxlength="20">
+                            <small th:errors="*{duplicateOf}"></small>
+                        </label>
+                    </fieldset>
+
+                    <label class="field" th:classappend="${#fields.hasErrors('reason')} ? 'invalid'">
+                        <span>Причина <em class="muted">для «принят» — почему такой приоритет; для остальных обязательна</em></span>
+                        <textarea th:field="*{reason}" rows="3"></textarea>
+                        <small th:errors="*{reason}"></small>
+                    </label>
+
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Сохранить решение</button>
+                        <a class="btn" th:href="@{/bugs/{id}(id=${card.id})}">Отмена</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>
