@@ -1,10 +1,14 @@
 package io.github.nmaksimka.bugtrack;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.nmaksimka.bugtrack.bug.Bug;
 import io.github.nmaksimka.bugtrack.bug.BugDescription;
 import io.github.nmaksimka.bugtrack.bug.BugRepository;
 import io.github.nmaksimka.bugtrack.bug.Priority;
 import io.github.nmaksimka.bugtrack.bug.Severity;
+import io.github.nmaksimka.bugtrack.bug.Triage;
+import io.github.nmaksimka.bugtrack.bug.TriageDecision;
+import io.github.nmaksimka.bugtrack.notification.Notification;
 import io.github.nmaksimka.bugtrack.discussion.Comment;
 import io.github.nmaksimka.bugtrack.discussion.HistoryEntry;
 import io.github.nmaksimka.bugtrack.fix.FixAttempt;
@@ -41,15 +45,18 @@ public class DemoDataLoader implements ApplicationRunner {
     private final ReleaseRepository releases;
     private final EntityManager entityManager;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectMapper objectMapper;
 
     public DemoDataLoader(UserRepository users, ProjectRepository projects, BugRepository bugs,
-                          ReleaseRepository releases, EntityManager entityManager, PasswordEncoder passwordEncoder) {
+                          ReleaseRepository releases, EntityManager entityManager, PasswordEncoder passwordEncoder,
+                          ObjectMapper objectMapper) {
         this.users = users;
         this.projects = projects;
         this.bugs = bugs;
         this.releases = releases;
         this.entityManager = entityManager;
         this.passwordEncoder = passwordEncoder;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -67,7 +74,7 @@ public class DemoDataLoader implements ApplicationRunner {
 
         Project portal = new Project("Веб-портал", "BT", "Клиентский веб-портал",
                 "https://github.com/example/web-portal", LocalDate.now().plusDays(12));
-        Membership pm = portal.addMember(maria, EnumSet.of(ProjectRole.MANAGER));
+        portal.addMember(maria, EnumSet.of(ProjectRole.MANAGER));
         Membership lead = portal.addMember(sergey, EnumSet.of(ProjectRole.TEAM_LEAD));
         Membership dev = portal.addMember(ivan, EnumSet.of(ProjectRole.DEVELOPER));
         Membership tester = portal.addMember(anna, EnumSet.of(ProjectRole.TESTER));
@@ -79,6 +86,17 @@ public class DemoDataLoader implements ApplicationRunner {
         mobile.addMember(ivan, EnumSet.of(ProjectRole.DEVELOPER, ProjectRole.TEAM_LEAD));
         Membership mobileTester = mobile.addMember(anna, EnumSet.of(ProjectRole.TESTER));
         projects.save(mobile);
+
+        Project firefox = new Project("Firefox", "FX",
+                "Демо-проект: реальные баги Firefox из публичного Bugzilla Mozilla",
+                "https://bugzilla.mozilla.org/", LocalDate.now().plusDays(40));
+        firefox.addMember(maria, EnumSet.of(ProjectRole.MANAGER));
+        Membership firefoxLead = firefox.addMember(sergey, EnumSet.of(ProjectRole.TEAM_LEAD));
+        Membership firefoxDev = firefox.addMember(ivan, EnumSet.of(ProjectRole.DEVELOPER));
+        Membership firefoxTester = firefox.addMember(anna, EnumSet.of(ProjectRole.TESTER));
+        projects.save(firefox);
+        new BugzillaSample(entityManager).importInto(firefox, BugzillaSample.read(objectMapper),
+                firefoxTester, firefoxLead, firefoxDev);
 
         Release current = releases.save(new Release(portal, "1.4.0", "Исправления профиля и входа",
                 LocalDate.now().plusDays(7)));
@@ -116,13 +134,35 @@ public class DemoDataLoader implements ApplicationRunner {
                 "«Неверный логин или пароль»", "macOS 15 · Safari 18 · прод", Priority.HIGH, Severity.CRITICAL);
         history(login, tester, "Баг создан", null, "Новый");
 
+        Bug mailDate = bug(portal, tester, "Неверная дата в письме о заказе",
+                "Оформить заказ после 23:00 → открыть письмо", "Дата заказа — сегодня", "В письме вчерашняя дата",
+                "почта Gmail · прод", Priority.LOW, Severity.MINOR);
+        mailDate.requestClarification();
+        history(mailDate, tester, "Баг создан", null, "Новый");
+        history(mailDate, lead, "Триаж: запрошено уточнение", "Новый", "Нужно уточнение");
+
+        Bug footer = bug(portal, tester, "Опечатка в подвале сайта",
+                "Открыть любую страницу → прокрутить вниз", "«Политика конфиденциальности»",
+                "«Политика конфидициальности»", "любой браузер · прод", Priority.LOW, Severity.MINOR);
+        footer.accept(Priority.LOW, Severity.MINOR, null, null);
+        history(footer, tester, "Баг создан", null, "Новый");
+        history(footer, lead, "Триаж: принят", "Новый", "Назначен · без исполнителя");
+
+        entityManager.persist(new Triage(search, TriageDecision.ACCEPTED, "Мешает искать заказы, но есть обходной путь через фильтр", lead));
+        entityManager.persist(new Triage(profile, TriageDecision.ACCEPTED, "Пользователи не могут обновить данные — высокий приоритет", lead));
+        entityManager.persist(new Triage(mailDate, TriageDecision.NEEDS_INFO, "В каком часовом поясе получатель? Приложите скриншот письма", lead));
+        entityManager.persist(new Triage(footer, TriageDecision.ACCEPTED, null, lead));
+        entityManager.persist(new Notification(sergey, "Новый баг BT-3: Ошибка входа", "/bugs/" + login.getId()));
+        entityManager.persist(new Notification(ivan, "Вам назначен баг BT-2: Не сохраняется профиль", "/bugs/" + profile.getId()));
+        entityManager.persist(new Notification(anna, "Нужно уточнить баг BT-4: В каком часовом поясе получатель?", "/bugs/" + mailDate.getId()));
+
         Bug crash = bug(mobile, mobileTester, "Падает при повороте экрана",
                 "Открыть корзину → повернуть телефон", "Корзина перерисовывается", "Приложение закрывается",
                 "Android 14 · Pixel 7", Priority.HIGH, Severity.CRITICAL);
         history(crash, mobileTester, "Баг создан", null, "Новый");
 
         releases.save(current);
-        bugs.saveAll(List.of(search, profile, login, crash));
+        bugs.saveAll(List.of(search, profile, login, mailDate, footer, crash));
     }
 
     private User user(String name, String email) {

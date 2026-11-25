@@ -1,0 +1,515 @@
+[
+ {
+  "bugzillaId": 2093059,
+  "summary": "Page saving as full .html fails",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "File Handling",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-15T10:26:38Z",
+  "steps": "I tried to save a page with the full feature, extension .htm/html\nI have no firefox extension",
+  "expected": "It shouldn't fail, and it should save the assets folder too",
+  "actual": "At the first try, the download shows firefox failed to save it, no file is generated.\nThen I click to retry, and firefox only generates the .htm file without an asset folder, so the page can't be saved fully",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2093130,
+  "summary": "Security Error with file:/// console errors",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-15T21:22:39Z",
+  "steps": "Just recently started seeing errors related to file:// links that I don't have in a certain index.php.  I'll have to call it random right now because I can't reproduce either of the errors at-will.\n\nLoad a notes study page link from https://berean-biblechurch.org/expositions/romans/, like https://berean-biblechurch.org/study/?notes=/Romans/notes/129-130_Romans_11-15-26.html&audio=/Romans/129_Romans_11-15-26.MP3&prev=/Romans/128_Romans_11-8-26.MP3&next=/Romans/130_Romans_11-15-26.MP3&1026.",
+  "expected": "No errors related to file:// links.",
+  "actual": "This time I got (2) errors:\n```\n15:00:19.060 Security Error: Content at https://berean-biblechurch.org/study/?notes=/Romans/notes/129-130_Romans_11-15-26.html&audio=/Romans/129_Romans_11-15-26.MP3&prev=/Romans/128_Romans_11-8-26.MP3&next=/Romans/130_Romans_11-15-26.MP3&1026 may not load or link to file:///.\n15:00:19.060 Security Error: Content at moz-nullprincipal:{af13968c-40b3-4003-8b12-5083d04b37c5}?https://berean-biblechurch.org may not load or link to file:///.\n```\nA may get only the second error.",
+  "comments": [
+   "Something in that **web** page tried to load a **local file** from your computer. This is not allowed by browsers because malicious web sites could use that to steal private information from your computer. Documents are only allowed to load a file:// URL if the document itself was loaded from a file:// URL.\n\nThis would normally be a bug in the web site. I don't see that error when I load the page, however, and I don't see any code on the web page that tries to do this. That's what I would expect, because why would a page try to do something that is never going to work, and I would not expect a bible study site to try anything shady in the first place.\n\nThe most likely explanation is that you have installed a web extension that is trying to do this—or malware has installed one for you! A web extension with the right permissions could read local files, but that's not common: maybe download helper type extensions, or one that is integrated with some other application you have installed. But if it had the permission it wouldn't be getting an error so that isn't very satisfying an explanation either. You should check your installed extensions for any suspicious ones, and check the perm…",
+   "I don't have malware on my system; nothing has changed.\nI've never ever seen these errors before, so it thought Fx might be throwing them erroneously.  I don't call any local files, so why would I ever see this?\n\nI got it again.  However, could this somehow lead to the error?\n\n```\n14:59:44.671 unreachable code after return statement study:1997:13\n15:00:19.060 Security Error: Content at https://berean-biblechurch.org/study/?notes=/Romans/notes/129-130_Romans_11-15-26.html&audio=/Romans/129_Romans_11-15-26.MP3&prev=/Romans/128_Romans_11-8-26.MP3&next=/Romans/130_Romans_11-15-26.MP3&1026 may not load or link to file:///.\n```\n\n```\n.then((resp) => {\n          if (resp.ok) {\n            return resp.json();\n            console.log(resp.json().data)  <-- 1997\n          }\n```\nI removed the offending line."
+  ]
+ },
+ {
+  "bugzillaId": 2093143,
+  "summary": "Search engine tag in URL bar is broken",
+  "status": "NEW",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Address Bar",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+  "created": "2026-11-15T22:21:38Z",
+  "steps": "1. Ctrl+L.\n2. Type `@ddg test.com`.\n3. Press Enter.",
+  "expected": "Should navigate to `https://duckduckgo.com/?t=ffab&q=test.com&ia=web`\n\nThis is similar to https://bugzilla.mozilla.org/show_bug.cgi?id=2091124 which is unfortunately marked as wontfix.",
+  "actual": "Firefox navigates to `https://test.com/`",
+  "comments": [
+   "Managed to reproduce this issue on Firefox Nightly 162.0a1 on Windows 11, Ubuntu 22, macOS 13.\n\nSetting as NEW."
+  ]
+ },
+ {
+  "bugzillaId": 2093276,
+  "summary": "Duplicate accelerator keys in popup menu",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "Menus",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-16T09:35:25Z",
+  "steps": "Right-click anywhere in FF to access the popup menu. Since version 159 there are duplicate keyboard accelerator keys assigned for the menu entries. This one is especially annoying for me, when right-clicking a link (see below).",
+  "expected": "In FF versions before 159, add-ons had no keyboard accelerators, if I'm not mistaken. At least not the \"T\" for two mentioned above, as I use right-click <URL>, press \"t\" since FF introduced tabs. And it always opened the link in a new tab. Now, due to how duplicate accelerator keys are handled (in Windows), I need to press ENTER _in addition_ to \"t\" to activated the \"Open in New Tab\" menu entry.",
+  "actual": "The conflicting ones stem from add-ons, in the attached image, \"t\" is assigned to \n\nOpen in New (T)ab\n(T)ranslate with Google (https://addons.mozilla.org/en-US/firefox/addon/dictionary-anywhere/)\n(T)oggle Edit mode (https://addons.mozilla.org/en-US/firefox/addon/simple-lorem-ipsum/)",
+  "comments": [
+   "Setting the status to \"RESOLVED DUPLICATE\" and linking it to [2083997](https://bugzilla.mozilla.org/show_bug.cgi?id=2083997), which is set to \"RESOLVED WONTFIX\" is quite not the resolution I was hoping for. It breaks a core mechanic of FF that existed since tabs were added. If nothing else, give us an option to disable this new system of dynamically assigning access keys to add-ons via about:config."
+  ]
+ },
+ {
+  "bugzillaId": 2093328,
+  "summary": "A new tab is generated due to not clicking on the new tab under the vertical tab",
+  "status": "NEW",
+  "resolution": null,
+  "severity": "S4",
+  "priority": "--",
+  "component": "Tabbed Browser",
+  "environment": "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "created": "2026-11-16T12:51:14Z",
+  "steps": "If the position of your mouse pointer does not move, there will be a normal tab above and a blank tab below (note: there needs to be a bookmark on top). \nSystem: Linux7.3.4+deb14-amd64\nVersion: 161.0b3~build1\nContact Email: lujiafan20231959@outlook.com",
+  "expected": "Cannot create a new tab.",
+  "actual": "Hover the mouse pointer over the new tab, quickly press your main button twice, and you will find another new tab.",
+  "comments": [
+   "This is not a bug related to Firefox localization.",
+   "I can reproduce this on Nightly 163 (macOS), so it isn't Linux-specific.\n\n**Steps to reproduce:**\n1. Turn on vertical tabs. Leave the bookmarks toolbar on \"Only show on New Tab\", with at least one bookmark on it.\n2. Open a normal page in one tab and a New Tab directly below it.\n3. Select the normal tab.\n4. Put the pointer just below the top edge of the New Tab in the tab strip and double-click without moving the mouse.\n\nAn extra new tab opens, and each further double click in the same spot opens another one. It doesn't happen in the bottom third of the New Tab, or when the bookmarks toolbar is set to always show because then the tab strip doesn't move. This matches Hackbot's hypothesis so I went ahead and confirmed it to comment (above)."
+  ]
+ },
+ {
+  "bugzillaId": 2093574,
+  "summary": "Toolbars don't hide in fullscreen (F11) when the address bar has focus",
+  "status": "ASSIGNED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Toolbars and Customization",
+  "environment": "Unspecified · Unspecified",
+  "created": "2026-11-16T17:44:36Z",
+  "steps": "1. Click in the address bar (or press Ctrl+L) so it has focus.\n2. Press F11.",
+  "expected": "The toolbars collapse as they do when focus is in the page.\n\n`FullScreen.hideNavToolbox` deliberately bails out while a chrome `<input>` has focus (kiosk mode is exempt), so content doesn't shift under the user while they are interacting with chrome. Bug 1477525 added a retry on the next `keydown`/`click`, but the retry re-checks focus and bails again while the address bar is still focused, so the toolbars stay up until focus moves elsewhere.\n\nThe same thing happens whenever the window is already fullscreen when it loads with the address bar focused: restoring a window that was closed in fullscreen on a blank/home/new tab page (bug 1195861, closed by an inactivity sweep), and the proposed `--start-fullscreen` option (bug 1982326). In those cases `_setInitialFocus` selects the address bar, which shows the toolbox, and it then never collapses.\n\nChrome hides its toolbars when entering fullscreen regardless of where focus is.",
+  "actual": "The window goes fullscreen, but the tab strip and toolbars stay visible. They only collapse once focus leaves the address bar.",
+  "comments": [
+   "Created attachment 9684296\nBug 2093574 - Part 1. Move focus to the page when entering fullscreen from a focused toolbar input. r?#tabbrowser-reviewers",
+   "Created attachment 9684370\nBug 2093574 - Part 2. Don't let focus outside the toolbox keep the fullscreen toolbox open. r?#tabbrowser-reviewers",
+   "The find bar has the same problem: with focus in the find bar, entering fullscreen leaves the toolbars visible. Part 2 fixes that by only keeping the toolbars open while focus is inside them."
+  ]
+ },
+ {
+  "bugzillaId": 2093848,
+  "summary": "Collapsed vertical tabs: the close button and favicon badges are not mirrored when the sidebar is on the right",
+  "status": "RESOLVED",
+  "resolution": "WONTFIX",
+  "severity": "--",
+  "priority": "--",
+  "component": "Sidebar",
+  "environment": "Unspecified · Unspecified",
+  "created": "2026-11-17T02:08:33Z",
+  "steps": "**Steps to reproduce**\n\n1. Turn on vertical tabs and collapse the sidebar to the icon strip.\n2. In the sidebar settings, move the sidebar to the right.\n3. Hover a tab on the collapsed strip. Play audio in one tab, and add a note to another.\n\nScreenshot: the collapsed strip with the sidebar on the right, stock Firefox Nightly, no user stylesheet. the tab is crowded, the close button lands under the pointer on hover.\n\nThis looks like an oversight, not a design decision. Bug 2024362 already treats `sidebar-positionend` as the signal that the sidebar is on the right, and from that bug and the code the sidebar seems to be heading toward following it. The collapsed strip's close button and badges have no rule for it yet.\n\nIn `browser/themes/shared/tabbrowser/tabs.css` the collapsed close button is placed with `inset-inline-start: 2px`, and the audio and note overlays with `inset-inline-end: -7px`. Those follow the text direction, not the sidebar's side. The file has no rule for `sidebar-positionend` at all. I read the same thing in ESR 153.7, 160.0, 161 beta and Nightly 162.\n\nThe size is the other half. On the collapsed strip the close button is 15px with 3.5px padding, or 16px with 2px padding under Nova, plus its outline. That is as big as the 16px favicon it sits on, on a strip only about 48px wide, so there is very little tab left to click that is not the close button.\n\nThat makes it a mis-click risk. Closing a tab is a destructive action, and the button for it crowds the one small target you click to select the tab. With the sidebar on the right it is worse: the close button ends up on the inner side of the strip, next to the page, which is where the pointer arrives when you go to select a tab.\n\nOthers have reported the same on Mozilla Connect:\n\n- Accidental closes on the collapsed strip since the close button was added, with a request to move it to the other side of the icon: https://connect.mozilla.org/t5/discussions/firefox-sidebar-and-vertical-tabs-try-them-out-in-nightly/m-p/88823\n- A request for the close button to change sides when the sidebar is on the right, because it is easy to click by mistake: https://connect.mozilla.org/t5/discussions/firefox-sidebar-and-vertical-tabs-try-them-out-in-nightly/m-p/91188\n- The close button still sitting at the icon's top left when the sidebar is collapsed on the right: https://connect.mozilla.org/t5/ideas/sidebar-vertical-tabs-should-be-moveable/m-p/92638\n- With the sidebar on the right and expand-on-hover, the pointer landing on the close button as the strip opens: https://connect.mozilla.org/t5/discussions/design-flaw-in-vertical-tabs-sidebar-causing-unintended-tab/m-p/118715/highlight/true\n\n**Notes**\n\nA user stylesheet can do both with a few rules, keyed on `:root[sidebar-positionend]` (Nightly) or `#sidebar-container[sidebar-positionend]` (ESR 153 and Beta): move the close button to `inset-inline-end: 2px`, and nudge the 12px badges with `inset-inline-end: 3px`. So it looks like a small change in `tabs.css`.\n\nSee also: bug 2078353 follows on from bug 1972522, which put `sidebar-positionend` on `:root` for view transitions; it is about moving the existing references further down the DOM over to the root one. The collapsed strip's close button and badges have no reference to the attribute at all, so that clean-up would pass them by. Bug 2024362 uses `sidebar-positionend` as the right-side indicator; it and the conversations linked from it are why this reads as an oversight and not a design decision. Bug 1933479 and bug 1928552 both touch the collapsed strip's close button, and neither addresses its side or its size.\n\nSeen on Firefox ESR 153.7, 160.0 though Nightly 162 build ID:20261116204239 on Windows 11 26H2\n\nFor transparency: I had Claude's help reading `tabs.css` out of `omni.ja`, drafting this report, and working out the CSS example in the notes. What I saw, the testing and the argument are mine.",
+  "expected": "**Expected results**\n\nWith the sidebar on the right, the collapsed strip is the mirror image of the left-hand one: the close button on the tab's other top corner, the audio and note badges on the favicon's other bottom corner.\n\nA smaller close button on the collapsed strip. 12px with 2px padding keeps an 8px glyph and reads fine.",
+  "actual": "**Actual results**\n\nThe close button sits on the same corner of the tab as it does with the sidebar on the left, and so do the audio and tab note badges. Nothing is mirrored. With the sidebar on the right the close button hangs over the page side of the strip and the badges sit on the window-edge side, the reverse of the left-hand layout.",
+  "comments": [
+   "[tabs.css](https://searchfox.org/firefox-main/rev/d7161e35da7704cff60e48ee86fb7747ffcc93c7/browser/themes/shared/tabbrowser/tabs.css#3135-3164) positions the collapsed-strip close button with `inset-inline-start: 2px` and the audio and note badges ([.tab-icon-overlay](https://searchfox.org/firefox-main/rev/d7161e35da7704cff60e48ee86fb7747ffcc93c7/browser/themes/shared/tabbrowser/tabs.css#674-678), [.tab-note-icon-overlay](https://searchfox.org/firefox-main/rev/d7161e35da7704cff60e48ee86fb7747ffcc93c7/browser/themes/shared/tabbrowser/tabs.css#893-897)) with `inset-inline-end: -7px`, and no rule in the file reads the `sidebar-positionend` attribute that [browser-sidebar.js](https://searchfox.org/firefox-main/rev/d7161e35da7704cff60e48ee86fb7747ffcc93c7/browser/components/sidebar/browser-sidebar.js#1043-1047) sets on `:root`, so nothing mirrors when the sidebar is on the right. Bug 1933479 only designed the left-hand case, but the 15px size was UX's explicit request in bug 1941344, so shrinking the button is a UX call best split into its own bug.\n\n**Fix:** In tabs.css, add `:root[sidebar-positionend]` overrides scoped to `#tabbrowser-tabs[orient=\"vertical\"]`: `inset-inline-start: aut…",
+   "Done. UX bug filed and linked 2093878",
+   "Thanks for the bug report, however we've discussed this with UX and don't think changing the icons is a viable path for having the sidebar on the right and not being in a RTL locale (which mirrors everything).\n\nThe concern around the close button being potentially easy to click is captured in separate issues."
+  ]
+ },
+ {
+  "bugzillaId": 2094135,
+  "summary": "Opened tabs are not synchronized between desktop Firefox browsers on Windows",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "Sync",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-17T14:32:07Z",
+  "steps": "1. Login into account in Firefox on PC1 with Windows\n2. Login into account in Firefox on PC2 with Windows\n3. Open google.com on PC1 and wait 1-5 seconds",
+  "expected": "Expected result: After 1-5 seconds (or after clicking manual \"Sync now\") tab \"google.com\" is opened on PC2",
+  "actual": "Actual result: There is still no new opened tabs on PC2",
+  "comments": [
+   "What you're describing is that opening a tab on PC1 will cause that same tab to be open on PC2. That's not what tab syncing does. Tab syncing just allows you to _see_ the tabs that are open on PC1 from PC2. You use the remote tab lists to open a remote tab locally or close a remote tab.",
+   "My bad!\nQuestion: Are tab groups sharable between devices? \n\n1. Login into account in Firefox on PC1 with Windows\n2. Open google.com on PC1\n3. Add google.com tab to \"test1\" group on PC1\n2. Login into account in Firefox on PC2 with Windows\n\nExpected result:  group \"test1\" with the tab \"google.com\" is opened on PC2\n\nIn my experience with Google Chrome I had that feature that's why I thought it is a bug. I desperately need that feature.",
+   "Many thanks!"
+  ]
+ },
+ {
+  "bugzillaId": 2094622,
+  "summary": "Korean text annotations become garbled after saving a PDF in Firefox",
+  "status": "ASSIGNED",
+  "resolution": null,
+  "severity": "S3",
+  "priority": "P1",
+  "component": "PDF Viewer",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-18T14:00:04Z",
+  "steps": "I first noticed this issue while editing a PDF in Firefox, so I created a small test file to reproduce it.\n1. Create a two-page presentation in Microsoft PowerPoint and export it as ```Test file.pdf```\n2. Open ```Test file.pdf``` in Firefox built-in PDF viewer. Use the Add Text tool to add both Korean and English text annotations to page 2.\n3. Save the PDF without adding any pages, then reopen it. The attached ```Test file (1) .pdf``` is the result.\n4. With the same text annotations in place, insert an image as a new third page. Save another copy and reopen it. The attached ```Test file (2) .pdf``` is the result.\n5. As a separate comparison, insert another PDF into the annotated document instead of inserting an image, then save and reopen it.",
+  "expected": "no change in annotations after i insert image",
+  "actual": "```Test file (1).pdf```: Both Korean and English annotations display correctly.\n```Test file (2).pdf```: Korean annotations on the existing page 2 become garbled.\n+ Annotations displayed correctly when I hovered mouse over the garbled annotation.\n\nOnly Korean was garbled in my case. I'm not sure whether other languages who has their own character such as Japanese, Chinese, or Thai has a same issue.",
+  "comments": [
+   "Inserting a page makes the viewer save through `PDFEditor.extractPages`. That path calls `AnnotationFactory.saveNewAnnotations` with the source page's evaluator but the new document's `xrefWrapper` ([pdf.worker.mjs](https://searchfox.org/firefox-main/rev/cac2c0cf44beecb92c93119bd79e2408636f76d7/toolkit/components/pdfjs/content/build/pdf.worker.mjs#65152-65155)). `FreeTextAnnotation.createNewAppearanceStream` then resolves its new-numbered `baseFontRef` through the source document's xref and `fontCache` ([#55679-55690](https://searchfox.org/firefox-main/rev/cac2c0cf44beecb92c93119bd79e2408636f76d7/toolkit/components/pdfjs/content/build/pdf.worker.mjs#55679-55690)). It gets whatever object has that number, often an `ErrorFont`, so the `encoded.length > 1` bail-out for non-WinAnsi text is skipped and the Korean is written into a WinAnsi `/Helv` appearance stream.\n\n**Fix:** Upstream in pdf.js `src/core/annotation.js`, measure and encode with the inline Helvetica dict that the `else` branch already builds, and use `baseFontRef` only in the appearance stream's `Resources`, with a regression test in `test/unit/api_spec.js` that saves non-Latin FreeText through `extractPages`.\n\nSuggested…",
+   "Created attachment 9685894\n[mozilla/pdf.js] Preserve Unicode FreeText annotations when inserting pages (bug 2094622) (#22556)\n\n(via GitHub webhook, authenticated as shared-secret)"
+  ]
+ },
+ {
+  "bugzillaId": 2094674,
+  "summary": "Critical Security Vulnerability Discovered by me",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "Untriaged",
+  "environment": "Unspecified · Unspecified",
+  "created": "2026-11-18T15:51:51Z",
+  "steps": "Permanently Delete Developer Tools",
+  "expected": "[Security Warning: I have discovered a new security vulnerability] Name: Compromise of Sensitive Information via Built-in Tools (CSIVBIT) What you refer to as \"developer tools\" is, in reality, a backdoor for this security vulnerability! Many websites today contain sensitive information belonging to millions of people. If a hacker were to access one of these sites and simply click \"Inspect,\" all that sensitive data would be exposed—leaving millions of individuals vulnerable to CSIVBIT. Based on my knowledge of the techniques hackers use to carry out breaches, here are some of the methods they could employ if this were to happen: Extortion using the exposed information Theft of bank accounts and financial data Impersonation (posing as another individual) (I am merely reporting the security vulnerability I have discovered.)",
+  "actual": "I don't know",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2094720,
+  "summary": "[Flatpak] Web App never shows up in system search after the \"Create App\" dialog is cancelled or left unanswered",
+  "status": "ASSIGNED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Web Apps",
+  "environment": "Unspecified · Unspecified",
+  "created": "2026-11-18T17:45:09Z",
+  "steps": "1. In a Flatpak build, open a site and click the Web App button in the address bar.\n2. When the \"Create App\" dialog from the desktop portal shows up, click Cancel (or close Firefox without answering it).\n3. Go back to the same site in a normal window and click the Web App button again.",
+  "expected": "Cancelling the dialog leaves nothing behind (the tab stays where it was), and the next click asks again.\n\nDetails:\n- `TaskbarTabs.moveTabIntoTaskbarTab` creates and saves the Web App first and only then pins it. On Linux the pin goes through the `DynamicLauncher` portal (`PrepareInstall`, then `Install`), and if that fails the Web App stays in the registry without `shortcutRelativePath`. On the next click `findOrCreateTaskbarTab` returns it with `created = false`, so the pin is never attempted again.\n- The dialog going unanswered is not hypothetical: in one run `PrepareInstall` reached the portal and never got a `Response` (checked with `dbus-monitor`). Firefox does not pass a parent window to the portal (bug 2088833), so the dialog can open behind the new Web App window, where the user does not notice it.\n- Bug 1972536 is the Windows counterpart (a declined pin is never asked again), but there a shortcut is created anyway, so the cause is different.\n\nProposed fix:\nWhen the pin needs the portal confirmation (`desktopEntryApi` is `dynamiclauncher`), ask first and create later, which is what Chromium does since https://chromium-review.googlesource.com/c/chromium/src/+/8168780:\n- Call `PrepareInstall` before saving the Web App or moving the tab, with the browser window as the dialog parent. On cancel, save nothing, delete the icon and leave the tab where it is. On accept, save the Web App, install the launcher and move the tab.\n- While the dialog is open, disable the Web App button for that same site in every window, so a second click cannot open a second dialog and create a duplicate Web App. Other sites are not affected.\n- Outside Flatpak nothing changes.",
+  "actual": "- In step 2 the tab is moved into a Web App window and the Web App is saved, even though no launcher was created.\n- In step 3 no dialog is shown: the existing Web App is found and its window is opened. The Web App never appears in the system search or the app grid, and nothing in Firefox lets the user fix that except deleting the Web App.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2094758,
+  "summary": "Shortcut labels and widget header controls have poor contrast against custom or textured New Tab wallpapers",
+  "status": "RESOLVED",
+  "resolution": "INACTIVE",
+  "severity": "--",
+  "priority": "--",
+  "component": "Untriaged",
+  "environment": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+  "created": "2026-11-18T19:11:39Z",
+  "steps": "1. Open a new tab (`about:newtab`) on Linux or Windows.\n2. Click the customize icon in the bottom-right corner and select a custom uploaded wallpaper (or a wallpaper with varied light/dark textures, such as fur, sand, or snow).\n3. Ensure Top Sites shortcuts and the Widgets section are visible on the page.\n4. Observe the Top Sites shortcut labels beneath each tile and the \"Widgets\" section header (including the collapse chevron and `...` context button).",
+  "expected": "* Shortcut labels and widget header text/controls should remain clearly legible against any active wallpaper (both built-in and custom uploaded images) across Light and Dark themes for example, by ensuring custom wallpapers set the appropriate foreground contrast theme and/or applying subtle contrast protection (`text-shadow`, scrim, or translucent backdrop surface) when a wallpaper is enabled.",
+  "actual": "* Top Sites shortcut labels (`.top-site-outer .title`) and the Widgets section header/controls are rendered directly over raw wallpaper pixels without sufficient contrast separation or adaptive luminance handling.\n* On custom wallpapers or high-frequency/mixed-contrast images, text labels and circular icon buttons blend into the background texture and become illegible across both Linux and Windows.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2094884,
+  "summary": "Show full path for custom homepage URLs",
+  "status": "NEW",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Settings UI",
+  "environment": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-18T23:15:24Z",
+  "steps": "1. Go to about:preferences#customHomepage\n2. Under homepage, new windows, choose custom URL\n3. Click Choose a specific site\n4. Add https://www.sfmta.com/\n5. Add https://www.sfmta.com/Blog\n6. Add https://www.sfmta.com/people/sfmta-web-lead",
+  "expected": "If I have Firefox set to show the protocol in the location bar:\nhttps://www.sfmta.com/\nhttps://www.sfmta.com/Blog\nhttps://www.sfmta.com/people/sfmta-web-lead\n\nOtherwise\nwww.sfmta.com/\nwww.sfmta.com/Blog\nwww.sfmta.com/people/sfmta-web-lead",
+  "actual": "All display as sfmta.com. I have no way to tell them apart from each other if I come back to this settings page.",
+  "comments": [
+   "7. Add https://www.sfmta.gov\n8. Add https://sfmta.gov\n\nActual: Both show as sfmta.gov\n\nExpected: \n\nIf I have Firefox set to show the protocol in the location bar:\nhttps://www.sfmta.gov\nhttps://sfmta.gov\n\nOtherwise:\n\nwww.sfmta.gov\nsfmta.gov",
+   "The `customHomepageBoxGroup` list labels each entry with `BrowserUtils.formatURIStringForDisplay(url)` ([home-startup.mjs](https://searchfox.org/firefox-main/rev/e1bdb5893e652b10528c1e5422d3c90ff146b2da/browser/components/preferences/config/home-startup.mjs#741)), which returns only the host for http(s) and drops `www.` ([BrowserUtils.sys.mjs](https://searchfox.org/firefox-main/rev/e1bdb5893e652b10528c1e5422d3c90ff146b2da/toolkit/modules/BrowserUtils.sys.mjs#524-550)). The list showed the raw URL until bug 2026324 switched it to this helper to get \"Extension (Name)\" labels.\n\n**Fix:** Keep `formatURIStringForDisplay` for non-http(s) schemes, label http(s) entries with `BrowserUIUtils.trimURL` when `browser.urlbar.trimURLs` is on (the full URL otherwise), and update the `example.com` expectation in [browser_homepage_extension_custom_url_label.js](https://searchfox.org/firefox-main/rev/e1bdb5893e652b10528c1e5422d3c90ff146b2da/browser/components/preferences/tests/home/browser_homepage_extension_custom_url_label.js#50-56).\n\nSuggested severity: S3. Users with several custom homepages on one site cannot tell the entries apart in Settings, though the homepages still load correctly.\n\n---…",
+   "Nina, it looks like this is formatting the URL in the reorderable list, but that makes multiple URLs from the same domain indistinguishable. Do you mind triaging this?"
+  ]
+ },
+ {
+  "bugzillaId": 2095055,
+  "summary": "browse website brochure",
+  "status": "RESOLVED",
+  "resolution": "WORKSFORME",
+  "severity": "--",
+  "priority": "--",
+  "component": "Untriaged",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-19T11:45:34Z",
+  "steps": "Website of promotions does not show brochure after last update",
+  "expected": "brochure pops up and shows content",
+  "actual": "This is the error message:\nFailed to load https://view.publitas.com/javascripts/dist/publitas-sdk.js",
+  "comments": [
+   "Please see https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html as this ticket has zero steps to reproduce a problem, and try in Safe Mode with zero add-ons or extensions.",
+   "Dear support,\n\nI am using ublock as add-in for firefox. This was the reason the brochure did not open. However the error message was not relating to ublock, but made my think of firefox. Especially this happened directly after the latest update and did not occur before using ublock. After disabling ublock I was able to open the two brocures I had problems with.\nThe problem that I experienced was therefor not caused by firefox, but by ublock.\n\nBest regards,\n\nTom van der Linde",
+   "Thank you for investigating further and clarifying!"
+  ]
+ },
+ {
+  "bugzillaId": 2095064,
+  "summary": "Scrolled-out background layer shows as a red line at the top of an overflow: hidden container",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "created": "2026-11-19T12:05:30Z",
+  "steps": "1. Open the attached `background-position.html` in Firefox. \n2. The container is scrolled down by 60px, so only the green layer (positioned at `0 60px`) is visible at its top-left.\n3. Press Ctrl + to zoom.\n4. Observe the top edge of the box above the green square.\n\n+ This can be reproduced by zoomIn.",
+  "expected": "No red should be visible; the top of the visible area should start exactly with the green square, regardless of the zoom level.",
+  "actual": "After zooming in, a thin red line from the red layer (positioned at 0 0, which should be fully scrolled out) appears at the top of the box above the green square.",
+  "comments": [
+   "I can reproduce on Windows (100% display scaling) with Firefox Nightly, zooming from 100% to 120% \n\nI can also reproduce on Linux in (WebKit-based) epiphany, when zooming *out* -- they show a red line at a few zoom levels.\n\nI can also reproduce a related symptom in Chrome on Linux (not on Windows), by just zooming the attached testcase and checking `c.scrollTop` and observing that it's no longer `60` after I zoom.  (Interestingly, on windows, Chrome manages to preserve the `scrollTop` value through zoom operations; not sure how/why.)\n\nAnyway; I think this is invalid; as noted above, this bug (or a variant of it) reproduces on multiple browsers.  The testcase is just revealing the fact that browsers might zoom-and-then-round the existing scroll position when the user changes the zoom level (e.g. to keep the scroll position snapped to device pixels -- not 100% sure that's what going on, but it might be); and that might cause `scrollTop` to be no longer what it was before, and it might also make the scrollable area appear to scroll up or down by 1px (which in this case reveals a 1px red line that's just off the top of the scrollable area on a fresh load of the testcase)."
+  ]
+ },
+ {
+  "bugzillaId": 2095138,
+  "summary": "Right-clicking a tab of a local file causes a multi-minute jank",
+  "status": "NEW",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Tabbed Browser",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-19T16:00:18Z",
+  "steps": "1. Open a .pdf (or .jpg) file on a network drive (file:///A:/TMP/test.pdf)\n2. Once loaded, make the drive slow (poor wifi or having VPN turned on while not being connected to internet)\n3. Right-click on the tab (sometimes left-clicking or switching between multiple tabs does the same)",
+  "expected": "Firefox should not hang.",
+  "actual": "Firefox hangs for unreasonably long time (tens of seconds, even multiple minutes) before it continues responding. The profiler points to GetDuplicateTabsToClose or OnLocationChange and further to nsIURI.equals. It looks like it's trying to read something from the (now slow/unavailable/unresponsive) network drive, even though it should already have all needed information (title, url etc.) locally available.\n\nRight click: https://share.firefox.dev/4j0Hipl (3-minute jank)\nLeft click: https://share.firefox.dev/4zpf1yZ (20-second jank)",
+  "comments": [
+   "Regressed by bug 2079068: [nsStandardURL.cpp](https://searchfox.org/firefox-main/rev/41b747af72d91784f78616056c2f1d6c17c01345/netwerk/base/nsStandardURL.cpp#2281-2311) now resolves a fresh nsIFile on every `equals()` between two `file:` URLs with different paths, so [nsLocalFileWin.cpp](https://searchfox.org/firefox-main/rev/41b747af72d91784f78616056c2f1d6c17c01345/xpcom/io/nsLocalFileWin.cpp#3199-3203) calls `GetShortPathNameW` against the share each time instead of once per URI. Right-click reaches it through `getDuplicateTabsToClose` in [Tabbrowser.sys.mjs](https://searchfox.org/firefox-main/rev/41b747af72d91784f78616056c2f1d6c17c01345/browser/components/tabbrowser/Tabbrowser.sys.mjs#5778-5784), which compares against every other file tab, and tab switching through `BookmarkingUI.onLocationChange` in [browser-places.js](https://searchfox.org/firefox-main/rev/41b747af72d91784f78616056c2f1d6c17c01345/browser/base/content/browser-places.js#1869-1873).\n\n**Fix:** Bring back a thread-safe per-URL cache of the resolved file in `nsStandardURL::ResolveFile`, which belongs in Core :: Networking, and have `getDuplicateTabsToClose` compare `uri.spec` as `getAllDuplicateTabsToClose` already…",
+   ":jesup, since you are the author of the regressor, bug 2079068, could you take a look? Also, could you set the severity field?\n\nFor more information, please visit [BugBot documentation](https://wiki.mozilla.org/BugBot#needinfo_regression_author.py)."
+  ]
+ },
+ {
+  "bugzillaId": 2095178,
+  "summary": "Thin red line appears in a green box using the ic unit at the default zoom level",
+  "status": "NEW",
+  "resolution": null,
+  "severity": "S3",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "created": "2026-11-19T17:07:30Z",
+  "steps": "1. Open the attached `ic.html` in Firefox.\n2. Look at the green box; then press Ctrl + to zoom.\n3. Notice that a thin red line is visible at the default zoom level but disappears after zooming in.\n\n+ This issue can be reproduced by zoomIn.",
+  "expected": "`1ic` equals the vertical advance of 水 in the used font, so `5ic` exactly matches five glyphs and no red is visible at any zoom level.",
+  "actual": "In `writing-mode: vertical-rl; text-orientation: upright`, a box with `height: 5ic` does not exactly cover the height of the five 水 characters next to it. At the default zoom level, a hairline of the red background shows where the two should meet (in the original test, across the middle of the green square). After zooming in, the line is gone, and reloading while zoomed in also shows no line, so the mismatch only appears at some zoom levels.",
+  "comments": [
+   "I think this is valid; I can reproduce a red stripe in Firefox at various zoom levels (not the default one for me, but when zoomed out or in at varying amounts).\n\nI can't repro in Chrome or Epiphany (WebKit) so this seems to be a valid Firefox-specific bug.\n\n(Epiphany does show a little bit of red overflow at the bottom-right of the green area, but that's just some over-painting of a glyph decoration in the font that they choose to use, I think.)",
+   "I can repro in Nightly 2021-12-08, the first Nightly to have support for this `ic` unit (added in bug 1531223 comment 15).  I load the testcase here, zoom out once, and I see a red line at the bottom of the green area (testing on Ubuntu 26.04 with native 125% HiDPI).\n\nSo: not a regression; this is just some imprecision that's been baked in since we added support for this unit, it seems."
+  ]
+ },
+ {
+  "bugzillaId": 2095464,
+  "summary": "Unable to change sidebar side",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "Sidebar",
+  "environment": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-20T08:28:32Z",
+  "steps": "1. Open sidebar on Ubuntu 26 LTS\n2. click on the 3-dots options",
+  "expected": "There should be an option to change it to the other side, as there is on Windows, iirc?",
+  "actual": "Sidebar opens on the left side instead of right side, and there's no button \"change side\" or similar",
+  "comments": [
+   "With the sidebar open, select the settings/cog icon in the sidebar to open the Customize sidebar panel. There is an option there to move the sidebar to the right if preferred."
+  ]
+ },
+ {
+  "bugzillaId": 2095482,
+  "summary": "Back/forward disabled after container switch with privacy.containers.switchDuringNavigation + requireUserInteraction",
+  "status": "ASSIGNED",
+  "resolution": null,
+  "severity": "S3",
+  "priority": "P2",
+  "component": "Containers",
+  "environment": "Unspecified · Unspecified",
+  "created": "2026-11-20T09:23:34Z",
+  "steps": "Prefs: privacy.containers.switchDuringNavigation.enabled = true, browser.navigation.requireUserInteraction = true (default).\n\nFirefox 160.0, Fedora 45, Linux x86_64. Native containers, no Multi-Account Containers extension.\n\n1. Assign claude.ai to a container.\n2. In a tab outside that container, open claude.ai. The tab switches into the assigned container as expected.\n3. Click an in-site link (claude.ai -> claude.ai/artifacts/design). Same tab, same container, URL changes.\n4. Try to go back with the back button or Alt+Left.",
+  "expected": "The back button is enabled after a link I clicked, and Back/Alt+Left returns to the previous page (claude.ai), the same as with switchDuringNavigation off. A tab switching into its assigned container should not stop later clicked navigations from counting as user interaction.",
+  "actual": "The back button stays disabled and Alt+Left does nothing. The session history is still there: right-clicking the back button lists the previous entries, and picking one navigates to it, but back/forward stay disabled afterwards. This happens on most sites I visit, not just claude.ai.\n\nSetting browser.navigation.requireUserInteraction = false fixes it (switchDuringNavigation still on). Setting switchDuringNavigation = false also fixes it, but then sites no longer open in their assigned containers.\n\nProfile uses arkenfox user.js (privacy.resistFingerprinting = true), so I did not include the user agent string; the real version is in the steps above. \n\nPossibly related: bug 1981019 (requireUserInteraction + pushState) and bug 1914555 (an earlier requireUserInteraction history-skipping issue, fixed in 132).",
+  "comments": [
+   ":baku, since you are the author of the regressor, bug 2052136, could you take a look? Also, could you set the severity field?\n\nFor more information, please visit [BugBot documentation](https://wiki.mozilla.org/BugBot#needinfo_regression_author.py).",
+   "Created attachment 9687385\nBug 2095482 - Move the session history entry of a load retargeted into another container to the new tab",
+   "Set release status flags based on info from the regressing bug 2052136"
+  ]
+ },
+ {
+  "bugzillaId": 2096329,
+  "summary": "[Vertical Tabs] Tab group label permanently stuck at full width after dragging to top while \"Expand sidebar on hover\" was enabled",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "Sidebar",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-23T04:06:34Z",
+  "steps": "1. Open Sidebar settings (`Customize sidebar`) and enable **Vertical tabs**.\n2. In the same menu, enable **Expand sidebar on hover**.\n3. Create a tab group and drag it to the top of the vertical tab list (above other tabs/groups).\n4. Expand or collapse the tab group, or uncheck **Expand sidebar on hover** in `Customize sidebar`.",
+  "expected": "The tab group label should return to its normal compact, left-aligned pill width matching other expanded tab groups below it once the group is expanded or \"Expand sidebar on hover\" is turned off.",
+  "actual": "The tab group label stretches across the full width of the sidebar with centered text, and stays permanently stuck at full width—even when the group is expanded and even after \"Expand sidebar on hover\" is disabled. Newly created tab groups that were not dragged to the top while hover-expand was active still render normally as compact, left-aligned pills.",
+  "comments": [
+   "With expand-on-hover, the `expandOnHoverComplete` callback in `_updateTabStylesOnDrag` sets `style.width` on the raw `movingTabs` entries without `elementToMove()` ([drag-and-drop.mjs](https://searchfox.org/firefox-main/rev/2c860cff1d252ce61169599322dfe8bfa26d981a/browser/components/tabbrowser/content/drag-and-drop.mjs#1693-1709)), so a group drag writes the expanded sidebar width onto `.tab-group-label` itself. `_resetTabsAfterDrop` only clears it on `.tab-group-label-container` ([#2870-2880](https://searchfox.org/firefox-main/rev/2c860cff1d252ce61169599322dfe8bfa26d981a/browser/components/tabbrowser/content/drag-and-drop.mjs#2870-2880)), and the leftover width plus `text-align: center` gives the stuck full-width pill. This regressed in bug 1974037.\n\n**Fix:** Write the width to `elementToMove(t)` and skip it once that element has lost `dragtarget`, so a drop before the sidebar finishes expanding leaves nothing behind. Then add an expand-on-hover vertical-tabs case to [browser_drag_tab_group_expand_on_drop.js](https://searchfox.org/firefox-main/rev/2c860cff1d252ce61169599322dfe8bfa26d981a/browser/components/tabbrowser/test/browser/dragdrop/browser_drag_tab_group_expand_on_drop.js)…",
+   "@jsudiaman would you mind taking a look since you authored the regressing bug?",
+   "Bug 1994663 is the original report for this issue. Bug 1974037 landed in 144 and this was first reported in 144, so that lines up.\n\nI'm planning to have our team do bug 2084368 to make the full-width tab group label the default in the vertical tab strip after cleaning up Nova, which should both address and invalidate this bug. If your team wants to prioritize a targeted fix in the next few weeks, then please feel free, though."
+  ]
+ },
+ {
+  "bugzillaId": 2096731,
+  "summary": "Switching tabs overwrites active sidebar header title with a different inactive extension's sidebar title",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "Sidebar",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-24T00:23:42Z",
+  "steps": "1. Install Sidebery alongside another WebExtension that registers a `sidebar_action` and updates per-tab state (e.g., **Notefox** or **Bitwarden**).\n2. Open **Sidebery** in the Firefox sidebar so it is the active sidebar panel.\n3. Open multiple tabs and switch between them.",
+  "expected": "The sidebar header title should remain **Sidebery** (matching the currently active sidebar panel) when switching tabs, and should not be overwritten by `sidebarAction` title updates from other installed extensions whose sidebars are not currently open.",
+  "actual": "After upgrading to Firefox 160, switching between tabs causes the sidebar header title (`#sidebar-header` / `#sidebar-title`) to change from **Sidebery** to the title of a different, **inactive** sidebar extension (for example, `Notefox: Websites ...` or `Bitwarden`), even though Sidebery remains the active sidebar panel being displayed.\n\nSee attached screenshot: Sidebery is visibly open and active in the sidebar, while the sidebar header displays `Notefox: Websites ...`.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097173,
+  "summary": "Logitech M705 mouse global keys not working after update.",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "Untriaged",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-24T14:55:03Z",
+  "steps": "I use Logitech M705 Marathon mouse with Logi Options+ software.\n\nI updated Firefox to 160.0.1\n\nI tried various restart options including running troubleshoot mode with no results.",
+  "expected": "The global key behaviour should stay the same on Firefox as it does everywhere else, like it did on previous versions.",
+  "actual": "Wheel click did nothing.\n\nThe four customisable keys does totally different things to other software, although there are no app specific key settings.\n\nMousewheel left tilt moves cursor left (globally set to ctrl+c).\nMousewheel right tilt moves cursor right (globally set to ctrl+v).\nSide forward key types an \"s\" (globally set to Enter).\nSide backward key types a space (globally set to Esc).",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097246,
+  "summary": "Tab that was moved to an existing group remains visible when group is collapsed",
+  "status": "RESOLVED",
+  "resolution": "INVALID",
+  "severity": "--",
+  "priority": "--",
+  "component": "Tabbed Browser",
+  "environment": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "created": "2026-11-24T15:23:34Z",
+  "steps": "I had some existing tab groups\n- create a new tab not within any existing group\n- using the \"Add tab to group\" option, add it to an existing group",
+  "expected": "The newly added group should be hidden when the tab group is collapsed.",
+  "actual": "The group is moved to the specified group, but it remains visible when the group is collapsed. If you repeat the steps above the previously added tab will now be hidden when the group is collapsed, but the newly added tab *will* be visible",
+  "comments": [
+   "Thanks for filing this bug!\nThis is working as expected. The currently selected tab is expected to be visible even in a collapsed tab group."
+  ]
+ },
+ {
+  "bugzillaId": 2097342,
+  "summary": "Crash on host shutdown",
+  "status": "RESOLVED",
+  "resolution": "DUPLICATE",
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Linux · Unspecified",
+  "created": "2026-11-24T18:43:57Z",
+  "steps": "1. Open Firefox\n2. Shut down host",
+  "expected": "Nothing. The browser should start just as if I had manually quit it and then shut the host down.",
+  "actual": "Firefox opens with a \"session restore\" page as if it had crashed.",
+  "comments": [
+   "Note that I did try to look for similar issues and found none. This seems a little odd to me as forums such as AskUbuntu, Superuser, StackOverflow, and even Reddit have plenty of posts describing the issue and ways to work around it, and this issue has been present for as long as I've used Firefox on Linux and on many different distros.",
+   "**Possible duplicate:** bug 2086801\n\n[nsAppRunner.cpp](https://searchfox.org/firefox-main/rev/755782163bca76b2d4925bc184d3e8bbcbaad2cd/toolkit/xre/nsAppRunner.cpp) calls `nsAppShell::InstallTermSignalHandler()` from `XREMain::XRE_mainStartup()`, before XPCOM init creates the app shell. The handler therefore returns early on a null `sAppShell` ([nsAppShell.cpp](https://searchfox.org/firefox-main/rev/755782163bca76b2d4925bc184d3e8bbcbaad2cd/widget/gtk/nsAppShell.cpp#442-446)), and the SIGTERM that systemd sends at logout or shutdown kills Firefox before it writes the session.\n\n**Fix:** Install the handler from `XRE_mainRun()` as the stack on bug 2086801 does, and reland it with the Marionette SIGKILL change once the fix from bug 2094896 is in.\n\nSuggested severity: S3. Every Linux shutdown or logout with Firefox open counts as a crash and can end at about:sessionrestore, but the session is still recoverable and quitting Firefox first avoids it.\n\n---\n\nIf you'd like to provide feedback on this comment, please use the 👍 or 👎 reaction.\nIf you want to categorize your feedback you can add one of the following tags: ai-triage-{wrong-file, wrong-cause, hallucination, out-of-scope, not-a-bug,…"
+  ]
+ },
+ {
+  "bugzillaId": 2097565,
+  "summary": "Calling window.open(\"/page?param\", \"target_name\"), Request parameters are lost in the destination page",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "created": "2026-11-25T09:36:32Z",
+  "steps": "If I open a page with something like window.open(\"/page?param\", \"target_name\")\na page with request parameters AND a custom target name (to reuse the existing tab)\n\nIt fails with Firefox 160 and 161.\nIt works with Firefox before 160 and Chrome.\nIt works if I remove the target parameter or if the target parameter is _blank.",
+  "expected": "Parameters should be transmitted to the destination page URL, like before Firefox 160",
+  "actual": "It appears that the request parameters are not transmitted to the destination page URL\nMy Java servlet returns a missing parameter error\n\nCuriously, the debugger, in the attached picture, shows two requests:\nThe good one without any return \nAnd the bad one with the request parameter stripped",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097573,
+  "summary": "Favicon often missing in created bookmark when dragging from tab",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Tabbed Browser",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "created": "2026-11-25T09:51:27Z",
+  "steps": "There are many ways to create a bookmark. One can drag'n'drop from URL bar, one can drag'n'drop the tab itself, etc.\n\nHere are the steps from this (random) bug:\n- Drag a tab from TabBar.\n- Over it on the \"_B_oomarks\" menu. It opens.\n- Choose a target folder, over it, open it, and drop there.\n- The bookmark is created in this folder.\n- Sometimes the new bookmark misses its favicon.\n- The tab does have a favicon but the created bookmark doesn't. It should have inherited it.\n\nNote that if you do the same drag'n'drop action but with the little shield icon from the UrlBar, the favicon is always created. The bug seems to be related to tab's drag only. It's random: sometimes it works, but I can't see the pattern yet.\n\nRegards,\nThanks.",
+  "expected": "The created bookmark should have the same favicon as the tab.",
+  "actual": "Dragging a tab into bookmarks to create a bookmark sometimes doesn't get its favicon.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097585,
+  "summary": "\"Open in new tab\" & Middle Mouse Button have incorrect and inconsistent behavior in sidebar and toolbar popups (e.g. bookmarks)",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "created": "2026-11-25T10:35:30Z",
+  "steps": "Verify that the \"When opening links or media in a new tab, switch to it immediately\" option is disabled.\n\n**Sidebar (history):**\n1) Start Firefox.\n2) Visit any page so it appears in your browsing history (e.g. google.com).\n3) Open history in a sidebar (CTRL+H).\n4) Right-click on a history item and press \"Open in new tab\".\n5) Repeat steps 3-4, using the middle-click instead of right-clicking.\n\n**Sidebar (bookmarks):**\n1) Start Firefox.\n2) Add any page to bookmarks.\n3) Open bookmarks in a sidebar (CTRL+B).\n4) Right-click on a bookmark item and press \"Open in new tab\".\n5) Repeat steps 3-4, using the middle-click instead of right-clicking.\n\n**Application (burger) menu:**\n1) Start Firefox.\n2) Visit and bookmark any page (e.g. google.com).\n3) Open application menu from the toolbar.\n4) Open history here and use both \"Open in new tab\" option and middle-click on a history item.\n5) Repeat step 4 for the bookmarks.",
+  "expected": "**All parts:**\nBoth \"Open in new tab\" and middle-click should behave equally and be consistent across all parts of the browser: they should always open a tab in a background, without immediately switching to it.\n\n**Application (burger) menu:**\nAfter a new tab is opened, application menu should remain open to let user open multiple bookmarks or history items in a row without reopening the menu each time.\n\n**Why this is a problem:**\n- We use middle-click (or \"Open in new tab\" equally) in web to open links in a new tabs - it is a common user experience. By default, it opens a tab in a background. If user wants to open an item in a new tab and immediately switch to it, they should use Shift+Middle-click as a default key shortcuts.\n- As a user, I expect browser to respect popular and consistent behavior of this action: I often open new tabs in a background on the web with middle-click to not interrupt current browsing and return to them later.\n- A user should also be able to open multiple bookmarks in a row using toolbar popup for convenience. Currently it's impossible - the menu is closing when a single bookmark (or a history item) is opened.\n\n**Comparing with other browsers:**\nTested the application menus in Edge and Brave: \n1. New history and bookmark tabs are always opened in a background.\n2. Application menu remains open after opening a new tab using both middle-click and \"Open in new tab\" in it.",
+  "actual": "**Sidebar (history):**\n1. \"Open in new tab\" opens a new tab in a background without switching to it. \n2. Middle-click opens a new tab and immediately switches to it.\n\n**Sidebar (bookmarks):**\nBoth \"Open in new tab\" and middle-click open a new tab and immediately switch to it.\n\n**Application (burger) menu:**\n1. Both \"Open in new tab\" and middle-click open a bookmarks and history items in a new tab and immediately switch to it.\n2. Application menu closes when a new tab is opened.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097634,
+  "summary": "Ctrl+W shortcut stopped working to close tabs after updating to Firefox 161.0; about:keyboard falsely reports conflict with \"Copy\"",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Keyboard Navigation",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "created": "2026-11-25T12:35:52Z",
+  "steps": "User Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0\nOS: Windows 10 (64-bit)\nFirefox version: 161.0 (64-bit)\nKeyboard layout: Czech (QWERTZ)\n\nSteps to reproduce:\n1. Update Firefox to version 161.0 on Windows 10.\n2. Open any standard webpage in a tab.\n3. Press Ctrl+W to close the active tab.\n4. Go to `about:keyboard`, remove `Ctrl+W` from \"Close Tab\", and try to assign `Ctrl+W` back.",
+  "expected": "Pressing `Ctrl+W` should close the active tab as usual, without falsely colliding with the \"Copy\" (`Ctrl+C`) shortcut.",
+  "actual": "- Pressing `Ctrl+W` does not close the tab (fallback `Ctrl+F4` still works).\n- In `about:keyboard`, \"Close Tab\" still displays `Ctrl+W` by default.\n- However, removing `Ctrl+W` and trying to re-assign it triggers an error message claiming the key is already in use by \"Copy\" (even though \"Copy\" is locked to `Ctrl+C` and no other action uses `Ctrl+W`).\n- Clicking \"Restore defaults\" in `about:keyboard`, restarting Firefox, and switching the UI language from Czech to English did not resolve the issue.",
+  "comments": []
+ },
+ {
+  "bugzillaId": 2097664,
+  "summary": "clip-path: border-box fails to respect border-radius",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "General",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "created": "2026-11-25T13:27:10Z",
+  "steps": "1. Open clip-path.html in the browser.\n2. Observe that red outline fragments are visible around the green circle.\n\nThis issue is reproducible in Firefox but not in Chrome on Windows 11.",
+  "expected": "The red outline should be completely clipped, leaving only a solid green circle.",
+  "actual": "Red outline fragments are visible outside the rounded border box despite clip-path: border-box being applied.",
+  "comments": [
+   "Created attachment 9690486\nfirefox.jpg\n\nfirefox browser",
+   "Created attachment 9690487\nchrome.jpg\n\nchrome browser"
+  ]
+ },
+ {
+  "bugzillaId": 2097671,
+  "summary": "-webkit-line-clamp: Fifth line remains invisible after changing display to flow-root and zooming",
+  "status": "UNCONFIRMED",
+  "resolution": null,
+  "severity": "--",
+  "priority": "--",
+  "component": "Untriaged",
+  "environment": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "created": "2026-11-25T14:10:10Z",
+  "steps": "1. Open the attached html file in Firefox.\n2. Observe the text inside the yellow box.\n3. Press Ctrl and + to zoom in.\n4. Observe the height of the yellow box and the displayed text.\n5. Reload the page at the same zoom level.\n\n+ This can be reproduced by zoomIn.",
+  "expected": "All five lines should be visible immediately after the display property changes to flow-root. The text should remain fully visible regardless of zooming or reloading.",
+  "actual": "Initially, only the first four lines are visible, even after the script changes the display property from -webkit-box to flow-root.\nAfter zooming in, the yellow box grows to accommodate five lines, but \"Line 5\" remains invisible, leaving an empty yellow area below \"Line 4\".\nReloading the page at the same zoom level causes the box to return to a height of four lines.",
+  "comments": [
+   "Created attachment 9690530\nchrome.png\n\nchrome browser",
+   "Created attachment 9690532\nfirefox_before.png\n\nfirefox browser before",
+   "Created attachment 9690533\nfirefox_after_zoom.png\n\nfirefox browser after zoom"
+  ]
+ }
+]
