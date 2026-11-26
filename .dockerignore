@@ -1,0 +1,8 @@
+target
+storage
+.idea
+.settings
+.classpath
+.project
+docs
+*.md
