@@ -160,6 +160,7 @@ public class Bug extends BaseEntity {
             throw new DomainException("Передать на проверку может только исполнитель");
         }
         status = BugStatus.IN_REVIEW;
+        returned = false;
         touch();
     }
 

@@ -1,15 +1,8 @@
 package io.github.nmaksimka.bugtrack.web;
 
-import io.github.nmaksimka.bugtrack.bug.BugCard;
-import io.github.nmaksimka.bugtrack.bug.BugDescription;
-import io.github.nmaksimka.bugtrack.bug.BugFilter;
-import io.github.nmaksimka.bugtrack.bug.BugRow;
-import io.github.nmaksimka.bugtrack.bug.BugService;
-import io.github.nmaksimka.bugtrack.bug.BugStatus;
-import io.github.nmaksimka.bugtrack.bug.LinkType;
-import io.github.nmaksimka.bugtrack.bug.Priority;
-import io.github.nmaksimka.bugtrack.bug.Severity;
+import io.github.nmaksimka.bugtrack.bug.*;
 import io.github.nmaksimka.bugtrack.common.DomainException;
+import io.github.nmaksimka.bugtrack.fix.FixService;
 import io.github.nmaksimka.bugtrack.project.ProjectService;
 import io.github.nmaksimka.bugtrack.security.CurrentUser;
 import jakarta.validation.Valid;
@@ -48,10 +41,16 @@ public class BugController {
 
     private final BugService bugService;
     private final ProjectService projectService;
+    private final FixService fixService;
+    private final PlanService planService;
+    private final TriageService triageService;
 
-    public BugController(BugService bugService, ProjectService projectService) {
+    public BugController(BugService bugService, ProjectService projectService, FixService fixService, PlanService planService, TriageService triageService) {
         this.bugService = bugService;
         this.projectService = projectService;
+        this.fixService = fixService;
+        this.planService = planService;
+        this.triageService = triageService;
     }
 
     @GetMapping("/projects/{projectId}/bugs")
@@ -125,6 +124,13 @@ public class BugController {
         model.addAttribute("card", card);
         model.addAttribute("project", projectService.ref(user.id(), card.projectId()));
         model.addAttribute("linkTypes", EnumSet.complementOf(EnumSet.of(LinkType.DUPLICATE)));
+        model.addAttribute("fix", fixService.panel(user.id(), bugId));
+        boolean canPlan = planService.canPlan(user.id(), bugId);
+        model.addAttribute("canPlan", canPlan);
+        if(canPlan) {
+            model.addAttribute("developers", triageService.developers(user.id(), bugId));
+            model.addAttribute("priorities", Priority.values());
+        }
         return "bugs/card";
     }
 
