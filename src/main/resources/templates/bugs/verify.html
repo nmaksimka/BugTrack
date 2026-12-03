@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Проверка ' + ${card.code})}"></head>
+<body>
+    <div class="app">
+        <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+
+        <main class="content">
+            <div class="crumb">
+                <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Вебпортал</a>
+                <a th:href="@{/bugs/{id}(id=${card.id})}" th:text="${card.code}">ВТ-1</a>
+            </div>
+
+            <h1>Проверка исправления</h1>
+            <p class="subtitle" th:text="${card.code} + ' · ' + ${card.title}">ВТ-1 · Ошибка входа</p>
+
+            <div class="alert error" th:if="{error}" th:text="${error}">Ошибка</div>
+
+            <div class="columns">
+                <section class="panel" th:with="f=${fix.attempts[0]}">
+                    <h2 th:text="'Исправление №' + ${f.number}">Исправление №1</h2>
+
+                    <dl class="facts wide">
+                        <dt>Разработчик</dt>
+                        <dd th:text="${f.developer}">Иван</dd>
+
+                        <dt>Что исрпавлено</dt>
+                        <dd class="pre" th:text="${f.description}">...</dd>
+
+                        <dt>Сборка и окружение</dt>
+                        <dd th:text="${f.build} + ' · ' + ${f.environment}">1.4.0 · stage</dd>
+
+                        <dt>Как проверить</dt>
+                        <dd class="pre" th:text="${f.instruction}">...</dd>
+
+                        <dt>Ожидаемый результат</dt>
+                        <dd class="pre" th:text="${card.expected}">...</dd>
+                    </dl>
+                </section>
+
+                <section class="panel">
+                    <h2>Результат</h2>
+
+                    <form th:action="@{/bugs/{id}/verify(id=${card.id})}"
+                        th:object="${form}"
+                        method="post"
+                        class="form"
+                        novalidate>
+
+                    <input type="hidden" th:field="*{version}">
+
+                    <div class="choice-group">
+                        <label class="choice" th:each="v : ${verdicts}">
+                            <input type="radio" th:field="*{verdict}" th:value="${v}">
+                            <span th:text="${v.title}">Подтверждено</span>
+                        </label>
+                    </div>
+
+                    <label class="field" th:classappend="${#fields.hasErrors('actualResult')} ? 'invalid'">
+                        <span>Что случилось на проверке</span>
+                        <textarea th:field="*{actualResult}" rows="4"></textarea>
+                        <small th:errors="*{actualResult}"></small>
+                    </label>
+
+                    <label class="field">
+                        <span>Релиз исправления <em class="muted">для «подтверждено»</em></span>
+                        <select th:field="*{releaseId}">
+                            <option value="">Выберите релиз</option>
+                            <option th:each="r : ${fix.releases}" th:value="${r.id}" th:text="${r.name}">1.4.0</option>
+                        </select>
+                    </label>
+
+                    <label class="field" th:classappend="${#fields.hasErrors('reason')} ? 'invalid'">
+                        <span>Причина возврата<em class="muted">для «возвращено»/em></span>
+                        <textarea th:field="*{reason}" rows="3"></textarea>
+                        <small th:errors="*{reason}"></small>
+                    </label>
+
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Сохранить результат</button>
+                        <a class="btn" th:href="@{/bugs/{id}(id=${card.id})}">Отмена</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>
