@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Исправление ' + $card.code)}"></head>
+<body>
+    <div class="app">
+        <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
+        <main class="content">
+            <div class="crumb">
+                <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Веб-портал</a>
+                <a th:href="@{/bugs/{id}(id=${card.id})}" th:text="${card.code}">ВЕ-1</a>
+            </div>
+
+            <h1>Передать исправление</h1>
+            <p class="subtitle" th:text="${card.code} + ' · ' + ${card.title}">ВТ-1 · Ошибка входа</p>
+
+            <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
+
+            <section class="panel">
+                <form th:action="@{/bugs/{id}/fix(id=${card.id})}"
+                    th:object="${form}"
+                    method="post"
+                    class="form"
+                    novalidate>
+
+                <input type="hidden" th:field="*{version}">
+
+                <label class="field" th:classappend="${#fields.hasErrors('description')} ? 'invalid'">
+                    <span>Что исправлено</span>
+                    <textarea th:field="*{description}" rows="4"></textarea>
+                    <small th:errors="*{description}"></small>
+                </label>
+
+                <label class="field" th:classappend="${#fields.hasErrors('links')} ? 'invalid'">
+                    <span>Ссылки на коммиты или MR <em class="muted">по одной строке</em></span>
+                    <textarea th:field="*{links}" rows="3" placeholder="https://github.com/..."></textarea>
+                    <small th:errors="*{links}"></small>
+                </label>
+
+                <label class="field" th:classappend="${#fields.hasErrors('noLinkReason')} ? 'invalid'">
+                    <span>Если ссылки нет — почему</span>
+                    <input type="text" th:field="*{noLinkReason}"
+                    <small th:errors="*{noLinkReason}"></small>
+                </label>
+
+                <div class="field-row">
+                    <label class="field" th:classappend="${#fields.hasErrors('build')} ? 'invalid'">
+                        <span>Сборка</span>
+                        <input type="text" th:field="*{build}" placeholder="1.4.0-rc1"
+                        <small th:errors="*{build}"></small>
+                    </label>
+
+                    <label class="field" th:classappend="${#fields.hasErrors('environment')} ? 'invalid'">
+                        <span>Окружение</span>
+                        <input type="text" th:field="*{environment}"
+                        <small th:errors="*{environment}"></small>
+                    </label>
+                </div>
+
+                <label class="field" th:classappend="${#fields.hasErrors('instruction')} ? 'invalid'">
+                    <span>Как проверить</span>
+                    <textarea th:field="*{instruction}" rows="4"></textarea>
+                    <small th:errors="*{instruction}"></small>
+                </label>
+
+                <label class="field" th:classappend="${#fields.hasErrors('reviewerId')} ? 'invalid'">
+                    <span>Проверяющий</span>
+                    <select th:field="*{reviewerId}">
+                        <option value="">Выберите тестировщика</option>
+                        <option th:each="r : ${fix.reviewers}" th:value="${r.id}" th:text="${r.name}">Анна</option>
+                    </select>
+                    <small th:errors="*{reviewerId}"></small>
+                </label>
+                
+                <div class="actions">
+                    <button type="submit" class="btn primary">Передать на проверку</button>
+                    <a class="btn" th:href="@{/bugs/{id}(id=${card.id})}">Отмена</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>
