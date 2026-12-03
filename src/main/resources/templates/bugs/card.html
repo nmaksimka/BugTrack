@@ -25,6 +25,8 @@
                     <button type="submit" class="btn primary">Взять в работу</button>
                 </form>
                 <a class="btn" th:if="${card.can.edit}" th:href="@{/bugs/{id}/edit(id=${card.id})}">Изменить описание</a>
+                <a class="btn primary" th:if="${fix.canSubmit}" th:href="@{/bugs/{id}/fix(id=${card.id})}">Передать исправление</a>
+                <a class="btn primary" th:if="$fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить наличие</a>
             </div>
         </div>
 
@@ -54,6 +56,38 @@
                             <span class="file-name" th:text="${f.name}">screen.png</span>
                             <span class="muted" th:text="${f.sizeText()}">120 КБ</span>
                         </a>
+                    </div>
+                </section>
+
+                <section class="panel" th:unless="$fix.attempts.isEmpty()}">
+                    <h2>Исправления <span class="count" th:text="$fix.attempts.size()}">1</span></h2>
+                    <div class="decision" th:each="f : ${fix.attempts}">
+                        <strong th:text=" '№' + ${f.number} + ' · ' + ${f.developer}">№1 . Иван </strong>
+                        <span class="muted" th:text="'проверяет ' + ${f.reviewer} + ' · ' + ${#temporals.format(f.submittedAt, 'd MMM, HH:mm')}">проверяет Анна</span>
+                        <p class="pre" th:text="${f.description}">Что исправлено</p>
+                        <dl class="facts wide">
+                            <dt>Изменения</dt>
+                            <dd>
+                                <a th:each="l : ${f.links}" th:href="${l}" th:text="${l}" target="_blank" rel="noopener" style="display:block">https://github.com/...</a>
+                                <span th:if="${f.links.isEmpty()}" th:text="${f.noLinkReason}">без ссылки</span>
+                            </dd>
+                            <dt>Сборка</dt>
+                            <dd th:text="${f.build}">1.4.0-rc1</dd>
+                            <dt>Окружение</dt>
+                            <dd th:text="${f.environment}">stage</dd>
+                            <dt>Как проверить</dt>
+                            <dd class="pre" th:text="${f.instruction}">...</dd>
+                            <th:block th:if="${f.verdict != null}">
+                                <dt>Проверка</dt>
+                                <dd>
+                                    <strong th:text="${f.verdict.title}">Подтверждено</strong>
+                                    <span th:if="$f.release != null}" th:text="' · релиз ' + ${f.release}"></span>
+                                    <span class = "muted" th:text="' · ' + ${#temporals.format(f.verifiedAt, 'd MMM, HH:mm')}"></span>
+                                    <p class="pre" th:text="${f.actualResult}">Фактический результат</p>
+                                    <p class="pre" th:text="${f.returnReason != null}" th:text="'Причина возврата: ' + ${f.returnReason}"></p>
+                                </dd>
+                            </th:block>
+                        </dl>
                     </div>
                 </section>
 
@@ -125,6 +159,31 @@
                         <dt>Изменён</dt>
                         <dd th:text="${#temporals.format(card.updatedAt, 'd MMM, HH:mm')}">сегодня</dd>
                     </dl>
+                </section>
+
+                <section class="panel" th:if="${canPlan}">
+                    <h2>План</h2>
+                    <form class="form" th:action="@{/bugs/{id}/plan(id=${card.id})}" method="post">
+                        <input type="hidden" name="version" th:value="${card.version}">
+                        <label class="field">
+                            <span>Приоритет</span>
+                            <select name="priority">
+                                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.title}" th:selected="${p == card.priority}">Высокий</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>Срок</span>
+                            <input type="date" name="deadline" th:value="${card.deadline}">
+                        </label>
+                        <label class="field">
+                            <span>Исполнитель</span>
+                            <select name="assigneeId">
+                                <option value="">Не менять</option>
+                                <option th:each="d : ${developers}" th:value="${d.mumbershipId}" th:text="${d.name}">Иван</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn">Сохранить план</button>
+                    </form>
                 </section>
 
                 <section class="panel" th:unless="${card.decisions.isEmpty()}">
