@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Исправление ' + $card.code)}"></head>
+<head th:replace="~{layout :: head('Исправление ' + ${card.code})}"></head>
 <body>
     <div class="app">
         <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
@@ -38,20 +38,20 @@
 
                 <label class="field" th:classappend="${#fields.hasErrors('noLinkReason')} ? 'invalid'">
                     <span>Если ссылки нет — почему</span>
-                    <input type="text" th:field="*{noLinkReason}"
+                    <input type="text" th:field="*{noLinkReason}">
                     <small th:errors="*{noLinkReason}"></small>
                 </label>
 
                 <div class="field-row">
                     <label class="field" th:classappend="${#fields.hasErrors('build')} ? 'invalid'">
                         <span>Сборка</span>
-                        <input type="text" th:field="*{build}" placeholder="1.4.0-rc1"
+                        <input type="text" th:field="*{build}" placeholder="1.4.0-rc1">
                         <small th:errors="*{build}"></small>
                     </label>
 
                     <label class="field" th:classappend="${#fields.hasErrors('environment')} ? 'invalid'">
                         <span>Окружение</span>
-                        <input type="text" th:field="*{environment}"
+                        <input type="text" th:field="*{environment}">
                         <small th:errors="*{environment}"></small>
                     </label>
                 </div>

@@ -14,7 +14,7 @@
             <h1>Проверка исправления</h1>
             <p class="subtitle" th:text="${card.code} + ' · ' + ${card.title}">ВТ-1 · Ошибка входа</p>
 
-            <div class="alert error" th:if="{error}" th:text="${error}">Ошибка</div>
+            <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
 
             <div class="columns">
                 <section class="panel" th:with="f=${fix.attempts[0]}">
@@ -24,7 +24,7 @@
                         <dt>Разработчик</dt>
                         <dd th:text="${f.developer}">Иван</dd>
 
-                        <dt>Что исрпавлено</dt>
+                        <dt>Что исправлено</dt>
                         <dd class="pre" th:text="${f.description}">...</dd>
 
                         <dt>Сборка и окружение</dt>
@@ -71,7 +71,7 @@
                     </label>
 
                     <label class="field" th:classappend="${#fields.hasErrors('reason')} ? 'invalid'">
-                        <span>Причина возврата<em class="muted">для «возвращено»/em></span>
+                        <span>Причина возврата <em class="muted">для «возвращено»</em></span>
                         <textarea th:field="*{reason}" rows="3"></textarea>
                         <small th:errors="*{reason}"></small>
                     </label>

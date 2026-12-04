@@ -26,7 +26,7 @@
                 </form>
                 <a class="btn" th:if="${card.can.edit}" th:href="@{/bugs/{id}/edit(id=${card.id})}">Изменить описание</a>
                 <a class="btn primary" th:if="${fix.canSubmit}" th:href="@{/bugs/{id}/fix(id=${card.id})}">Передать исправление</a>
-                <a class="btn primary" th:if="$fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить наличие</a>
+                <a class="btn primary" th:if="${fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить наличие</a>
             </div>
         </div>
 
@@ -59,8 +59,8 @@
                     </div>
                 </section>
 
-                <section class="panel" th:unless="$fix.attempts.isEmpty()}">
-                    <h2>Исправления <span class="count" th:text="$fix.attempts.size()}">1</span></h2>
+                <section class="panel" th:unless="${fix.attempts.isEmpty()}">
+                    <h2>Исправления <span class="count" th:text="${fix.attempts.size()}">1</span></h2>
                     <div class="decision" th:each="f : ${fix.attempts}">
                         <strong th:text=" '№' + ${f.number} + ' · ' + ${f.developer}">№1 . Иван </strong>
                         <span class="muted" th:text="'проверяет ' + ${f.reviewer} + ' · ' + ${#temporals.format(f.submittedAt, 'd MMM, HH:mm')}">проверяет Анна</span>
@@ -81,10 +81,10 @@
                                 <dt>Проверка</dt>
                                 <dd>
                                     <strong th:text="${f.verdict.title}">Подтверждено</strong>
-                                    <span th:if="$f.release != null}" th:text="' · релиз ' + ${f.release}"></span>
-                                    <span class = "muted" th:text="' · ' + ${#temporals.format(f.verifiedAt, 'd MMM, HH:mm')}"></span>
+                                    <span th:if="${f.release != null}" th:text="' · релиз ' + ${f.release}"></span>
+                                    <span class="muted" th:text="' · ' + ${#temporals.format(f.verifiedAt, 'd MMM, HH:mm')}"></span>
                                     <p class="pre" th:text="${f.actualResult}">Фактический результат</p>
-                                    <p class="pre" th:text="${f.returnReason != null}" th:text="'Причина возврата: ' + ${f.returnReason}"></p>
+                                    <p class="pre" th:if="${f.returnReason != null}" th:text="'Причина возврата: ' + ${f.returnReason}"></p>
                                 </dd>
                             </th:block>
                         </dl>
@@ -179,7 +179,7 @@
                             <span>Исполнитель</span>
                             <select name="assigneeId">
                                 <option value="">Не менять</option>
-                                <option th:each="d : ${developers}" th:value="${d.mumbershipId}" th:text="${d.name}">Иван</option>
+                                <option th:each="d : ${developers}" th:value="${d.membershipId}" th:text="${d.name}">Иван</option>
                             </select>
                         </label>
                         <button type="submit" class="btn">Сохранить план</button>
