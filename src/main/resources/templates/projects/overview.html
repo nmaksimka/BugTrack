@@ -9,6 +9,8 @@
         <h1>Участники и настройки</h1>
         <p class="subtitle">Команда проекта</p>
 
+        <th:block th:replace="~{layout :: flash}"></th:block>
+
         <div class="columns">
             <section class="panel">
                 <h2>Проект</h2>
@@ -28,6 +30,19 @@
                     <dt>Открытых багов</dt>
                     <dd th:text="${project.openBugs}">12</dd>
                 </dl>
+                <form th:if="${project.canChangeDeadline}" th:action="@{/projects/{id}/deadline(id=${project.id})}" method="post" class="form">
+                    <div class="field-row align-end">
+                        <label class="field grow">
+                            <span>Новый дедлайн</span>
+                            <input type="date" name="deadline" th:value="${project.deadline}">
+                        </label>
+                        <label class="field grow">
+                            <span>Причина</span>
+                            <input type="text" name="reason" maxlength="500">
+                        </label>
+                        <button type="submit" class="btn">Сохранить</button>
+                    </div>
+                </form>
             </section>
 
             <section class="panel">
@@ -40,9 +55,48 @@
                             <span class="chip" th:each="r : ${m.roles}" th:text="${r.title}">Руководитель проекта</span>
                         </span>
                     </span>
+                    <th:block th:if="${project.canManageTeam}">
+                        <form th:action="@{/projects/{p}/members/{m}/roles(p=${project.id}, m=${m.membershipId})}" method="post" class="link-form">
+                            <label class="choice" th:each="r : ${roles}">
+                                <input type="checkbox" name="roles" th:value="${r}" th:checked="${m.roles.contains(r)}">
+                                <span th:text="${r.title}">Тимлид</span>
+                            </label>
+                            <button type="submit" class="btn">Сохранить роли</button>
+                        </form>
+                        <form th:action="@{/projects/{p}/members/{m}/remove(p=${project.id}, m=${m.membershipId})}" method="post">
+                            <button type="submit" class="link-button">Исключить</button>
+                        </form>
+                    </th:block>
                 </div>
+
+                <form th:if="${project.canManageTeam}" th:action="@{projects/{id}/members(id={project.id})}" method="post" class="form">
+                    <h3>Добавить участника</h3>
+                    <label class="field">
+                        <span>Почта зарегестрированного пользователя</span>
+                        <input type="email" name="email" required>
+                    </label>
+                    <div class="choice-group">
+                        <label class="choice" th:each="r : ${roles}">
+                            <input type="checkbox" name="roles" th:value="${r}">
+                            <span th:text="${r.title}">Разрботчик</span>
+                        </label>
+                    </div>
+                    <div class="action">
+                        <button type="submit" class="btn primary">Добавить</button>
+                    </div>
+                </form>
             </section>
         </div>
+        <section class="panel" th:unless="${project.history.isEmpty()}">
+            <h2>История проекта</h2>
+            <div class="decision" th:each="h : ${project.history}">
+                <strong th:text="${h.action}">Изменен дедлайн</strong>
+                <span class="muted" th:text="${h.author} + ' · ' + ${#temporals.format(h.createdAt, 'd MMM, HH:mm')}">Мария · сегодня</span>
+                <p th:if="${h.oldValue != null or h.newValue != null}" 
+                th:text="(${h.oldValue} ?: '—') + ' → ' + (${h.newValue} ?: '—')">было → стало</p>
+                <p class="muted" th:if="${h.reason != null}" th:text="${h.reason}">причина</p>
+            </div>
+        </section>
     </main>
 </div>
 </body>
