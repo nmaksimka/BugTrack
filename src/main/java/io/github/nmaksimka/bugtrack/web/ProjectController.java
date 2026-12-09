@@ -2,6 +2,7 @@ package io.github.nmaksimka.bugtrack.web;
 
 import io.github.nmaksimka.bugtrack.common.DomainException;
 import io.github.nmaksimka.bugtrack.project.Project;
+import io.github.nmaksimka.bugtrack.project.ProjectRole;
 import io.github.nmaksimka.bugtrack.project.ProjectService;
 import io.github.nmaksimka.bugtrack.security.CurrentUser;
 import jakarta.validation.Valid;
@@ -14,12 +15,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 @Controller
@@ -61,7 +61,50 @@ public class ProjectController {
     @GetMapping("/projects/{projectId}")
     public String open(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId, Model model) {
         model.addAttribute("project", projectService.details(user.id(), projectId));
+        model.addAttribute("roles", ProjectRole.values());
         return "projects/overview";
+    }
+
+    @PostMapping("/projects/{projectId}/members")
+    public String addMember(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
+                            @RequestParam String email, @RequestParam(name = "roles", required = false) Set<ProjectRole> roles,
+                            RedirectAttributes redirectAttributes) {
+        return act(projectId, redirectAttributes, "Участник добавлен",
+                () -> projectService.addMember(user.id(), projectId, email, roles));
+    }
+
+    @PostMapping("/projects/{projectId}/members/{membershipId}/roles")
+    public String changeRoles(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
+                            @PathVariable UUID membershipId,
+                            @RequestParam(name = "roles", required = false) Set<ProjectRole> roles,
+                            RedirectAttributes redirectAttributes) {
+        return act(projectId, redirectAttributes, "Роли изменены",
+                () -> projectService.changeRoles(user.id(), projectId, membershipId, roles));
+    }
+
+    @PostMapping("/projects/{projectId}/members/{membershipId}/remove")
+    public String removeMember(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
+                            @PathVariable UUID membershipId, RedirectAttributes redirectAttributes) {
+        return act(projectId, redirectAttributes, "Участник исключён",
+                () -> projectService.removeMember(user.id(), projectId, membershipId));
+    }
+
+    @PostMapping("/projects/{projectId}/deadline")
+    public String changeDeadline(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
+                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadline,
+                            @RequestParam(defaultValue = "") String reason, RedirectAttributes redirectAttributes) {
+        return act(projectId, redirectAttributes, "Участник добавлен",
+                () -> projectService.changeDeadline(user.id(), projectId, deadline, reason));
+    }
+
+    private String act(UUID projectId, RedirectAttributes redirectAttributes, String success, Runnable action) {
+        try {
+            action.run();
+            redirectAttributes.addFlashAttribute("success", success);
+        } catch (DomainException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/projects/" + projectId;
     }
 
     private String listPage(CurrentUser user, Model model) {
