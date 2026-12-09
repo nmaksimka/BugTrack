@@ -15,6 +15,12 @@ public interface AttachmentRepository extends JpaRepository<Attachment, UUID> {
             """)
     List<Attachment> findAllByBug(UUID bugId);
 
+    @Query("""
+        select a from Attachment a join fetch a.uploadedBy m join fetch m.user
+        where a.verificationResult.id = :resultId order by a.uploadedAt
+        """)
+    List<Attachment> findAllByVerificationResult(UUID resultId);
+
     @Query("select a from Attachment a join fetch a.bug b join fetch b.project where a.id = :id")
     Optional<Attachment> findWithBug(UUID id);
 }

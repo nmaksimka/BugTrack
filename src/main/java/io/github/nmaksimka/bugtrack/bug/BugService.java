@@ -242,7 +242,7 @@ public class BugService {
         return "/bugs/" + bug.getId();
     }
 
-    private static BugCard.FileView fileView(Attachment a) {
+    public static BugCard.FileView fileView(Attachment a) {
         return new BugCard.FileView(a.getId(), a.getFileName(), a.getSize(),
                 a.getContentType().startsWith("image/"), a.getUploadedBy().getUser().getName());
     }

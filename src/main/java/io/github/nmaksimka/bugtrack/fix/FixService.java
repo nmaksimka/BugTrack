@@ -1,14 +1,10 @@
 package io.github.nmaksimka.bugtrack.fix;
 
-import io.github.nmaksimka.bugtrack.bug.Bug;
-import io.github.nmaksimka.bugtrack.bug.BugAccess;
-import io.github.nmaksimka.bugtrack.bug.BugRepository;
-import io.github.nmaksimka.bugtrack.bug.BugStatus;
+import io.github.nmaksimka.bugtrack.bug.*;
 import io.github.nmaksimka.bugtrack.common.DomainException;
 import io.github.nmaksimka.bugtrack.common.ForbiddenException;
 import io.github.nmaksimka.bugtrack.common.LocalTimes;
-import io.github.nmaksimka.bugtrack.discussion.HistoryEntry;
-import io.github.nmaksimka.bugtrack.discussion.HistoryEntryRepository;
+import io.github.nmaksimka.bugtrack.discussion.*;
 import io.github.nmaksimka.bugtrack.notification.NotificationService;
 import io.github.nmaksimka.bugtrack.project.Membership;
 import io.github.nmaksimka.bugtrack.project.MembershipRepository;
@@ -16,8 +12,10 @@ import io.github.nmaksimka.bugtrack.project.ProjectRole;
 import io.github.nmaksimka.bugtrack.release.Release;
 import io.github.nmaksimka.bugtrack.release.ReleaseRepository;
 import io.github.nmaksimka.bugtrack.release.ReleaseStatus;
+import io.github.nmaksimka.bugtrack.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,10 +32,14 @@ public class FixService {
     private final ReleaseRepository releaseRepository;
     private final HistoryEntryRepository historyEntryRepository;
     private final NotificationService notificationService;
+    private final CommentRepository commentRepository;
+    private final AttachmentRepository attachmentRepository;
+    private final AttachmentStorage attachmentStorage;
 
     public FixService(BugAccess access, BugRepository bugRepository, FixAttemptRepository attemptRepository,
                       VerificationResultRepository verificationResultRepository, MembershipRepository membershipRepository,
-                      ReleaseRepository releaseRepository, HistoryEntryRepository historyEntryRepository, NotificationService notificationService) {
+                      ReleaseRepository releaseRepository, HistoryEntryRepository historyEntryRepository,
+                      NotificationService notificationService, CommentRepository commentRepository, AttachmentRepository attachmentRepository, AttachmentStorage attachmentStorage) {
         this.bugAccess = access;
         this.bugRepository = bugRepository;
         this.fixAttemptRepository = attemptRepository;
@@ -46,6 +48,9 @@ public class FixService {
         this.releaseRepository = releaseRepository;
         this.historyEntryRepository = historyEntryRepository;
         this.notificationService = notificationService;
+        this.commentRepository = commentRepository;
+        this.attachmentRepository = attachmentRepository;
+        this.attachmentStorage = attachmentStorage;
     }
 
     @Transactional(readOnly = true)
@@ -102,7 +107,8 @@ public class FixService {
     }
 
     @Transactional
-    public void verify(UUID userId, UUID bugId, VerifyCommand command) {
+    public void verify(UUID userId, UUID bugId, VerifyCommand command, List<MultipartFile> files) {
+        List<AttachmentStorage.UploadedFile> evidence = attachmentStorage.accept(files);
         BugAccess.Access access = bugAccess.require(userId, bugId);
         Bug bug = access.bug();
         Membership me = access.me();
@@ -114,16 +120,43 @@ public class FixService {
                 .findFirst()
                 .orElseThrow(() -> new DomainException("У бага нет исправлений"));
         String before = bug.getStatus().getTitle();
+        Release fixRelease = command.verdict() == Verdict.CONFIRMED ? plannedRelease(bug, command.releaseId()) : null;
         VerificationResult result = switch (command.verdict()) {
-            case CONFIRMED -> VerificationResult.confirm(attempt, command.actualResult(), plannedRelease(bug, command.releaseId()), me);
+            case CONFIRMED -> VerificationResult.confirm(attempt, command.actualResult(), fixRelease, me);
             case RETURNED -> VerificationResult.returnToDeveloper(attempt, command.actualResult(), command.reason(), me);
         };
         verificationResultRepository.save(result);
+        for(AttachmentStorage.UploadedFile file : evidence) {
+            Attachment attachment = new Attachment(bug, file.name(), file.contentType(), file.size(), attachmentStorage.store(file), me);
+            attachment.attachTo(result);
+            attachmentRepository.save(attachment);
+        }
+        if(fixRelease != null && !fixRelease.contains(bug)) {
+            fixRelease.addBug(bug, false);
+            historyEntryRepository.save(new HistoryEntry(bug, me, "Добавлен в релиз", null, fixRelease.getVersion()));
+        }
         historyEntryRepository.save(new HistoryEntry(bug, me, "Проверка: " + command.verdict().getTitle().toLowerCase(), before, bug.getStatus().getTitle()));
         String text = command.verdict() == Verdict.CONFIRMED ? "Исправление бага " + bug.getCode() + " подтверждено, баг закрыт" :
                 "Баг " + bug.getCode() + " возвращён на доработку: " + command.reason().trim();
         notificationService.notify(List.of(attempt.getDeveloper().getUser()), me.getUser(), text, link(bug));
         bugRepository.saveAndFlush(bug);
+    }
+
+    @Transactional
+    public void recordObstacle(UUID userId, UUID bugId, String text) {
+        BugAccess.Access access = bugAccess.require(userId, bugId);
+        Bug bug = access.bug();
+        Membership me = access.me();
+        FixAttempt attempt = fixAttemptRepository.findByBugIdOrderByNumberDesc(bug.getId()).stream()
+                .findFirst()
+                .orElseThrow(() -> new DomainException("У бага нет исправлений"));
+        if(bug.getStatus() != BugStatus.IN_REVIEW || !attempt.getReviewer().getId().equals(me.getId())) {
+            throw new ForbiddenException("Препятствие записывает назначенный проверяющий, пока баг на проверке");
+        }
+        commentRepository.save(Comment.obstacle(bug, me, text));
+        historyEntryRepository.save(new HistoryEntry(bug, me, "Записано препятствие проверки", null, text.trim()));
+        notificationService.notify(List.of(attempt.getDeveloper().getUser()), me.getUser(),
+                "Проверка бага " + bug.getCode() + " остановлена: " + text.trim(), link(bug));
     }
 
     private Release plannedRelease(Bug bug, UUID releaseId) {
@@ -152,7 +185,9 @@ public class FixService {
                 verificationResult.map(VerificationResult::getReturnReason).orElse(null),
                 verificationResult.map(VerificationResult::getFixRelease)
                         .map(Release::getVersion).orElse(null),
-                verificationResult.map(releaseRepository -> LocalTimes.of(releaseRepository.getVerifiedAt())).orElse(null));
+                verificationResult.map(releaseRepository -> LocalTimes.of(releaseRepository.getVerifiedAt())).orElse(null),
+                verificationResult.map(result -> attachmentRepository.findAllByVerificationResult(result.getId()).stream()
+                        .map(BugService::fileView).toList()).orElse(List.of()));
     }
 
     private static String link(Bug bug) {
@@ -164,6 +199,7 @@ public class FixService {
     public record FixPanel(List<AttemptView> attempts, boolean canSubmit, boolean canVerify, List<Option> reviewers, List<Option> releases) {}
     public record AttemptView(int number, String developer, String reviewer, String description, List<String> links,
                               String noLinkReason, String build, String environment, String instruction,
-                              LocalDateTime submittedAt, Verdict verdict, String actualResult, String returnReason, String release, LocalDateTime verifiedAt) {}
+                              LocalDateTime submittedAt, Verdict verdict, String actualResult, String returnReason, String release, LocalDateTime verifiedAt,
+                              List<BugCard.FileView> files) {}
     public record Option(UUID id, String name) {}
 }

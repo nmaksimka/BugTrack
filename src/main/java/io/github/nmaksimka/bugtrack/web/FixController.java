@@ -17,10 +17,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
@@ -69,10 +67,12 @@ public class FixController {
     }
 
     @PostMapping("/bugs/{bugId}/verify")
-    public String verify(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId, @Valid @ModelAttribute("form") VerifyForm form, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+    public String verify(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId, @Valid @ModelAttribute("form") VerifyForm form, BindingResult bindingResult,
+                         @RequestParam(name = "files", required = false) List<MultipartFile> files,
+                         Model model, RedirectAttributes redirectAttributes) {
         if(!bindingResult.hasErrors()) {
             try {
-                fixService.verify(user.id(), bugId, form.toCommand());
+                fixService.verify(user.id(), bugId, form.toCommand(), files);
                 redirectAttributes.addFlashAttribute("success", form.verdict().getTitle());
                 return "redirect:/bugs/" + bugId;
             } catch (DomainException e) {
@@ -80,6 +80,22 @@ public class FixController {
             }
         }
         return verifyPage(user, bugService.card(user.id(), bugId), model);
+    }
+
+    @PostMapping("/bugs/{bugId}/obstacle")
+    public String obstacle(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId,
+                           @RequestParam(defaultValue = "") String text, RedirectAttributes redirectAttributes) {
+        if(text.isEmpty() || text.length() > 2000) {
+            redirectAttributes.addFlashAttribute("error", "Опишите препятствие, не длиннее 2000 символов");
+            return "redirect:/bugs/" + bugId + "/verify";
+        }
+        try {
+            fixService.recordObstacle(user.id(), bugId, text);
+            redirectAttributes.addFlashAttribute("success", "Препятствие записано, баг остаётся на проверке");
+        } catch (DomainException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/bugs/" + bugId;
     }
 
     private String submitPage(CurrentUser user, BugCard bugCard, Model model) {
