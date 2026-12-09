@@ -18,6 +18,7 @@
         <th:block th:if="${project != null}">
             <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:classappend="${active == 'bugs'} ? 'active'">Баги</a>
             <a th:href="@{/projects/{id}/board(id=${project.id})}" th:classappend="${active == 'board'} ? 'active'">Доска</a>
+            <a th:href="@{/projects/{id}/tasks(id=${project.id})}" th:classappend="${active == 'tasks'} ? 'active'">Мои задачи</a>
             <a th:href="@{/projects/{id}/releases(id=${project.id})}" th:classappend="${active == 'releases'} ? 'active'">Релизы</a>
             <a th:href="@{/projects/{id}(id=${project.id})}" th:classappend="${active == 'members'} ? 'active'">Участники</a>
             <a th:href="@{/projects/{id}/report(id=${project.id})}" th:classappend="${active == 'report'} ? 'active'">Отчёт</a>
