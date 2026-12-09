@@ -41,7 +41,7 @@
                             <form th:unless="${u.active}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
                                 <button type="submit" class="btn">Разблокировать</button>
                             </form>
-                            <form th:action="@{admin/users/{id}/password(id=${u.id})}" method="post">
+                            <form th:action="@{/admin/users/{id}/password(id=${u.id})}" method="post">
                                 <button type="submit" class="btn">Сбросить пароль</button>
                             </form>
                         </td>

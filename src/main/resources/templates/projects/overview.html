@@ -69,16 +69,16 @@
                     </th:block>
                 </div>
 
-                <form th:if="${project.canManageTeam}" th:action="@{projects/{id}/members(id={project.id})}" method="post" class="form">
+                <form th:if="${project.canManageTeam}" th:action="@{/projects/{id}/members(id=${project.id})}" method="post" class="form">
                     <h3>Добавить участника</h3>
                     <label class="field">
-                        <span>Почта зарегестрированного пользователя</span>
+                        <span>Почта зарегистрированного пользователя</span>
                         <input type="email" name="email" required>
                     </label>
                     <div class="choice-group">
                         <label class="choice" th:each="r : ${roles}">
                             <input type="checkbox" name="roles" th:value="${r}">
-                            <span th:text="${r.title}">Разрботчик</span>
+                            <span th:text="${r.title}">Разработчик</span>
                         </label>
                     </div>
                     <div class="action">

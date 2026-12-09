@@ -3,13 +3,13 @@
 <head th:replace="~{layout :: head(${project.name})}"></head>
 <body>
 <div class="app">
-    <aside th:replace="~{layout :: slidebar(${project}, 'report')}"></aside>
+    <aside th:replace="~{layout :: sidebar(${project}, 'report')}"></aside>
     <main class = "content">
         <div class="crumb" th:text="${project.name}">Веб-портал</div>
         <div class="page-head">
             <div>
                 <h1>Отчет по проекту</h1>
-                <p class="subtitle" th:text="${report.deadline != null} ? 'Дедлйн проекта: ' + ${#temporals.format(report.deadline, 'd MMMM yyyy')} : 'Дедлайн проекта не задан'">Дедлайн</p>
+                <p class="subtitle" th:text="${report.deadline != null} ? 'Дедлайн проекта: ' + ${#temporals.format(report.deadline, 'd MMMM yyyy')} : 'Дедлайн проекта не задан'">Дедлайн</p>
             </div>
         </div>
         <div class="columns">
@@ -58,7 +58,7 @@
                     <tr>
                         <th>Версия</th>
                         <th>Статус</th>
-                        <th>Плновая дата</th>
+                        <th>Плановая дата</th>
                         <th>Багов</th>
                         <th>Препятствий</th>
                         <th>Отчёт</th>
@@ -68,7 +68,7 @@
                         <tr th:each="r : ${report.releases}">
                             <td class="code"><a th:href="@{/releases/{id}(id=${r.id})}" th:text="${r.version}">1.4.0</a></td>
                             <td><span th:replace="~{layout :: status(${r.status})}"></span></td>
-                            <td th:text="${r.plannedDate != 0} ? ${#temporals.format(r.plannedDate, 'dd.MM.yyyy')} : '-'">20.12.2026</td>
+                            <td th:text="${r.plannedDate != null} ? ${#temporals.format(r.plannedDate, 'dd.MM.yyyy')} : '-'">20.12.2026</td>
                             <td th:text="${r.bugs}">5</td>
                             <td th:text="${r.obstacles}">0</td>
                             <td><a th:href="@{/releases/{id}/report.xlsx(id=${r.id})}">.xlsx</a></td>

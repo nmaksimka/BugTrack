@@ -2,111 +2,124 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Релиз ' + ${release.version})}"></head>
 <body>
-  <div class="app">
+<div class="app">
     <aside th:replace="~{layout :: sidebar(${project}, 'releases')}"></aside>
 
     <main class="content">
-      <div class="crumb">
-        <a th:href="@{/projects/{id}/releases(id=${project.id})}"
-           th:text="${project.name} + ' · Релизы'">Веб-портал · Релизы</a>
-      </div>
-
-      <div class="page-head">
-        <div>
-          <h1 th:text="'Релиз ' + ${release.version}">Релиз 1.4.0</h1>
-
-          <div class="row-meta">
-            <span class="tag" th:text="${release.status.title}">Планируется</span>
-            <span th:if="${release.plannedDate != null}"
-                  th:text="'план ' + ${#temporals.format(release.plannedDate, 'd MMMM yyyy')}">план 20 декабря</span>
-            <span th:if="${release.releasedAt != null}"
-                  th:text="'выпущен ' + ${#temporals.format(release.releasedAt, 'd MMM, HH:mm')}">выпущен</span>
-          </div>
-
-          <p class="subtitle"
-             th:if="${release.description != null}"
-             th:text="${release.description}">Описание</p>
+        <div class="crumb">
+            <a th:href="@{/projects/{id}/releases(id=${project.id})}"
+               th:text="${project.name} + ' · Релизы'">Веб-портал · Релизы</a>
         </div>
 
-        <div class="head-actions" th:if="${release.canManage}">
-          <form th:action="@{/releases/{id}/release(id=${release.id})}" method="post">
-            <button type="submit" class="btn primary" th:disabled="${!release.ready}">Выпустить</button>
-          </form>
-          <form th:action="@{/releases/{id}/cancel(id=${release.id})}" method="post">
-            <button type="submit" class="btn">Отменить релиз</button>
-          </form>
-        </div>
-      </div>
+        <div class="page-head">
+            <div>
+                <h1 th:text="'Релиз ' + ${release.version}">Релиз 1.4.0</h1>
 
-      <div th:replace="~{layout :: flash}"></div>
+                <div class="row-meta">
+                    <span class="tag" th:text="${release.status.title}">Планируется</span>
+                    <span th:if="${release.plannedDate != null}"
+                          th:text="'план ' + ${#temporals.format(release.plannedDate, 'd MMMM yyyy')}">план 20 декабря</span>
+                    <span th:if="${release.releasedAt != null}"
+                          th:text="'выпущен ' + ${#temporals.format(release.releasedAt, 'd MMM, HH:mm')}">выпущен</span>
+                </div>
 
-      <div class="alert error"
-           th:if="${release.canManage and release.obstacles > 0}"
-           th:text="'Не закрыто багов в составе: ' + ${release.obstacles} + '. Пока они открыты, релиз не выпустить'">Не закрыто 2</div>
+                <p class="subtitle"
+                   th:if="${release.description != null}"
+                   th:text="${release.description}">Описание</p>
+            </div>
 
-      <section class="panel">
-        <h2>Состав</h2>
-
-        <div class="empty" th:if="${release.items.isEmpty()}">В релизе пока нет багов</div>
-
-        <div class="table-wrap" th:unless="${release.items.isEmpty()}">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Баг</th>
-                <th>Название</th>
-                <th>Статус</th>
-                <th>Блокирует</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr th:each="i : ${release.items}" th:classappend="${i.excluded} ? 'muted'">
-                <td class="code">
-                  <a th:href="@{/bugs/{id}(id=${i.bugId})}" th:text="${i.code}">BT-1</a>
-                </td>
-                <td>
-                  <span th:text="${i.title}">Ошибка входа</span>
-                  <span class="tag warn"
-                        th:if="${i.excluded}"
-                        th:text="'исключён: ' + ${i.exclusionReason}">исключён</span>
-                </td>
-                <td>
-                  <span th:replace="~{layout :: status(${i.status})}"></span>
-                </td>
-                <td th:text="${i.blocksRelease} ? 'да' : 'нет'">да</td>
-                <td>
-                  <form th:if="${release.canManage and !i.excluded}"
-                        class="inline-form"
-                        th:action="@{/releases/{r}/items/{i}/exclude(r=${release.id}, i=${i.id})}"
-                        method="post">
-                    <input type="text" name="reason" placeholder="Причина" required maxlength="500">
-                    <button type="submit" class="btn">Исключить</button>
-                  </form>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            <div class="head-actions" th:if="${release.canManage}">
+                <form th:action="@{/releases/{id}/release(id=${release.id})}" method="post">
+                    <button type="submit" class="btn primary" th:disabled="${!release.ready}">Выпустить</button>
+                </form>
+                <form th:action="@{/releases/{id}/cancel(id=${release.id})}" method="post">
+                    <button type="submit" class="btn">Отменить релиз</button>
+                </form>
+            </div>
         </div>
 
-        <form class="form"
-              th:if="${release.canManage}"
-              th:action="@{/releases/{id}/bugs(id=${release.id})}"
-              method="post">
-          <div class="field-row">
-            <label class="field grow">
-              <span>Добавить баг</span>
-              <input type="text" name="code" th:placeholder="${project.key} + '-12'" maxlength="20" required>
-            </label>
-            <label class="choice">
-              <input type="checkbox" name="blocksRelease" value="true">
-              <span>Блокирует релиз</span>
-            </label>
-          </div>
-          <button type="submit" class="btn">Добавить</button>
-        </form>
-      </section>
+        <div th:replace="~{layout :: flash}"></div>
+
+        <div class="alert error"
+             th:if="${release.canManage and release.obstacles > 0}"
+             th:text="'Не закрыто багов в составе: ' + ${release.obstacles} + '. Пока они открыты, релиз не выпустить'">
+            Не закрыто 2
+        </div>
+
+        <section class="panel">
+            <h2>Состав</h2>
+
+            <div class="empty" th:if="${release.items.isEmpty()}">В релизе пока нет багов</div>
+
+            <div class="table-wrap" th:unless="${release.items.isEmpty()}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Баг</th>
+                        <th>Название</th>
+                        <th>Статус</th>
+                        <th>Блокирует</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${release.items}" th:classappend="${i.excluded} ? 'muted'">
+                        <td class="code">
+                            <a th:href="@{/bugs/{id}(id=${i.bugId})}" th:text="${i.code}">BT-1</a>
+                        </td>
+                        <td>
+                            <span th:text="${i.title}">Ошибка входа</span>
+                            <span class="tag warn"
+                                  th:if="${i.excluded}"
+                                  th:text="'исключён: ' + ${i.exclusionReason}">исключён</span>
+                        </td>
+                        <td>
+                            <span th:replace="~{layout :: status(${i.status})}"></span>
+                        </td>
+                        <td th:text="${i.blocksRelease} ? 'да' : 'нет'">да</td>
+                        <td>
+                            <form th:if="${release.canManage and !i.excluded}"
+                                  class="inline-form"
+                                  th:action="@{/releases/{r}/items/{i}/exclude(r=${release.id}, i=${i.id})}"
+                                  method="post">
+                                <input type="text" name="reason" placeholder="Причина" required maxlength="500">
+                                <button type="submit" class="btn">Исключить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form class="form"
+                  th:if="${release.canManage}"
+                  th:action="@{/releases/{id}/bugs(id=${release.id})}"
+                  method="post">
+                <div class="field-row">
+                    <label class="field grow">
+                        <span>Добавить баг</span>
+                        <input type="text" name="code" th:placeholder="${project.key} + '-12'" maxlength="20" required>
+                    </label>
+                    <label class="choice">
+                        <input type="checkbox" name="blocksRelease" value="true">
+                        <span>Блокирует релиз</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn">Добавить</button>
+            </form>
+            <form th:if="${release.canManage} and !i.excluded and !release.targets.isEmpty()}"
+                  th:action="@{/releases/{r}/items/{i}/move(r=${release.id}, i=${i.id})}" method="post"
+                  class="inline-form">
+                <select name="target">
+                    <option th:each="t : ${release.targets}" th:value="${t.id}"
+                            th:text="${t.version}">1.5.0
+                    </option>
+                </select>
+                <input type="text" name="reason" placeholder="Причина" required>
+                <button type="submit" class="btn">Перенести</button>
+            </form>
+        </section>
     </main>
-  </div>
+</div>
 </body>
 </html>
