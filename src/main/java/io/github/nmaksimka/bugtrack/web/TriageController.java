@@ -44,7 +44,7 @@ public class TriageController {
     public String form(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId, Model model) {
         BugCard card = bugService.card(user.id(), bugId);
         model.addAttribute("form", new TriageForm(card.version(), TriageDecision.ACCEPTED, card.priority(),
-                card.severity(), null, null, "", ""));
+                card.severity(), null, null, null, "", ""));
         return page(user, card, model);
     }
 
@@ -71,6 +71,7 @@ public class TriageController {
         model.addAttribute("card", card);
         model.addAttribute("project", projectService.ref(user.id(), card.projectId()));
         model.addAttribute("developers", triageService.developers(user.id(), card.id()));
+        model.addAttribute("releases", triageService.plannedReleases(user.id(), card.id()));
         model.addAttribute("decisions", TriageDecision.values());
         model.addAttribute("priorities", Priority.values());
         model.addAttribute("severities", Severity.values());
@@ -84,13 +85,14 @@ public class TriageController {
             Severity severity,
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadline,
             UUID assigneeId,
+            UUID releaseId,
             @Size(max = 20, message = "Номер бага слишком длинный") String duplicateOf,
             @Size(max = 2000, message = "Не длиннее 2000 символов") String reason
     ) {
 
         TriageService.TriageCommand toCommand() {
             return new TriageService.TriageCommand(version, decision, priority, severity, deadline, assigneeId,
-                    duplicateOf, reason);
+                    releaseId, duplicateOf, reason);
         }
     }
 }

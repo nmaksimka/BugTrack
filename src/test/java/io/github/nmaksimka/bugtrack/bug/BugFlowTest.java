@@ -94,7 +94,7 @@ class BugFlowTest extends IntegrationTest {
 
         triageService.decide(sergey.id(), bugId, new TriageService.TriageCommand(card.version(),
                 TriageDecision.ACCEPTED, Priority.HIGH, Severity.CRITICAL, LocalDate.now().plusDays(2),
-                ivanMembership, null, "Ломает вход"));
+                ivanMembership, null, null,"Ломает вход"));
 
         BugCard after = bugService.card(sergey.id(), bugId);
         assertThat(after.status()).isEqualTo(BugStatus.ASSIGNED);
@@ -122,7 +122,7 @@ class BugFlowTest extends IntegrationTest {
         UUID bugId = create(anna, List.of());
         long version = bugService.card(sergey.id(), bugId).version();
         triageService.decide(sergey.id(), bugId, new TriageService.TriageCommand(version,
-                TriageDecision.NEEDS_INFO, null, null, null, null, null, "Какой браузер?"));
+                TriageDecision.NEEDS_INFO, null, null, null, null,null, null, "Какой браузер?"));
 
         assertThatThrownBy(() -> triageService.decide(sergey.id(), bugId, reject(version, "поздно")))
                 .isInstanceOf(StaleBugException.class);
@@ -146,7 +146,7 @@ class BugFlowTest extends IntegrationTest {
         long version = bugService.card(sergey.id(), copy).version();
 
         triageService.decide(sergey.id(), copy, new TriageService.TriageCommand(version,
-                TriageDecision.DUPLICATE, null, null, null, null, originalCode, null));
+                TriageDecision.DUPLICATE, null, null, null, null, null, originalCode, null));
 
         assertThat(bugService.card(anna.id(), copy).status()).isEqualTo(BugStatus.DUPLICATE);
         assertThat(bugService.card(anna.id(), copy).links()).singleElement()
@@ -160,7 +160,7 @@ class BugFlowTest extends IntegrationTest {
         UUID bugId = create(anna, List.of());
         long version = bugService.card(sergey.id(), bugId).version();
         triageService.decide(sergey.id(), bugId, new TriageService.TriageCommand(version,
-                TriageDecision.NEEDS_INFO, null, null, null, null, null, "Приложите лог"));
+                TriageDecision.NEEDS_INFO, null, null, null, null, null, null, "Приложите лог"));
         long afterTriage = bugService.card(anna.id(), bugId).version();
 
         assertThatThrownBy(() -> bugService.edit(ivan.id(), bugId, afterTriage, description("чужая правка")))
@@ -180,7 +180,7 @@ class BugFlowTest extends IntegrationTest {
         UUID bugId = create(anna, List.of());
         long version = bugService.card(sergey.id(), bugId).version();
         triageService.decide(sergey.id(), bugId, new TriageService.TriageCommand(version,
-                TriageDecision.ACCEPTED, Priority.LOW, Severity.MINOR, null, null, null, null));
+                TriageDecision.ACCEPTED, Priority.LOW, Severity.MINOR, null, null, null,null, null));
         BugCard accepted = bugService.card(ivan.id(), bugId);
         assertThat(accepted.can().takeToWork()).isTrue();
         assertThat(bugService.card(anna.id(), bugId).can().takeToWork()).isFalse();
@@ -258,7 +258,7 @@ class BugFlowTest extends IntegrationTest {
     }
 
     private static TriageService.TriageCommand reject(long version, String reason) {
-        return new TriageService.TriageCommand(version, TriageDecision.REJECTED, null, null, null, null, null, reason);
+        return new TriageService.TriageCommand(version, TriageDecision.REJECTED, null, null, null, null , null, null, reason);
     }
 
     private static BugDescription description(String title) {
