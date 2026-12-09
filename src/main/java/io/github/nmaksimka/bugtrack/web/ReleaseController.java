@@ -77,6 +77,14 @@ public class ReleaseController {
                 () -> releaseService.exclude(user.id(), releaseId, itemId, reason));
     }
 
+    @PostMapping("/releases/{releaseId}/items/{itemId}/move")
+    public String move(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID releaseId,
+                       @PathVariable UUID itemId, @RequestParam UUID target, @RequestParam String reason,
+                       RedirectAttributes redirectAttributes) {
+        return act(redirectAttributes, releaseId, "Баг перенесён",
+                () -> releaseService.move(user.id(), releaseId, itemId, target, reason));
+    }
+
     @PostMapping("/releases/{releaseId}/release")
     public String release(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID releaseId, RedirectAttributes redirectAttributes) {
         return act(redirectAttributes, releaseId, "Релиз выпущен", () -> releaseService.release(user.id(), releaseId));

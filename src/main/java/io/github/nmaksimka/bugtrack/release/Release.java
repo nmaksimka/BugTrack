@@ -63,14 +63,16 @@ public class Release extends BaseEntity {
         if (!bug.getProject().getId().equals(project.getId())) {
             throw new DomainException("Баг из другого проекта");
         }
-        boolean alreadyIncluded = items.stream()
-                .anyMatch(item -> item.isIncluded() && item.getBug().getId().equals(bug.getId()));
-        if (alreadyIncluded) {
+        if (contains(bug)) {
             throw new DomainException("Баг уже в составе релиза");
         }
         ReleaseItem item = new ReleaseItem(this, bug, blocksRelease);
         items.add(item);
         return item;
+    }
+
+    public boolean contains(Bug bug) {
+        return items.stream().anyMatch(item -> item.isIncluded() && item.getBug().getId().equals(bug.getId()));
     }
 
     public List<ReleaseItem> findObstacles() {
