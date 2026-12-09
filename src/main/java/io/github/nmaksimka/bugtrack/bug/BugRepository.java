@@ -23,6 +23,16 @@ public interface BugRepository extends JpaRepository<Bug, UUID>, JpaSpecificatio
     @EntityGraph(attributePaths = {"assignee.user"})
     Page<Bug> findAll(Specification<Bug> specification, Pageable pageable);
 
+    @Query("""
+            select b from Bug b join fetch b.assignee a join fetch a.user
+            where b.project.id = :projectId and a.id = :membershipId and b.status not in :finalStatuses
+            order by b.deadline nulls last, b.number desc
+            """)
+    List<Bug> findAssigned(UUID projectId, UUID membershipId, Collection<BugStatus> finalStatuses);
+
+    @EntityGraph(attributePaths = {"assignee.user"})
+    List<Bug> findByProjectIdOrderByNumberAsc(UUID projectId);
+
     @Query("select b from Bug b join fetch b.project where b.id = :id")
     Optional<Bug> findWithProject(UUID id);
 
