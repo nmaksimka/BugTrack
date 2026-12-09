@@ -26,7 +26,7 @@
                 </form>
                 <a class="btn" th:if="${card.can.edit}" th:href="@{/bugs/{id}/edit(id=${card.id})}">Изменить описание</a>
                 <a class="btn primary" th:if="${fix.canSubmit}" th:href="@{/bugs/{id}/fix(id=${card.id})}">Передать исправление</a>
-                <a class="btn primary" th:if="${fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить наличие</a>
+                <a class="btn primary" th:if="${fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить исправления</a>
             </div>
         </div>
 
@@ -85,6 +85,13 @@
                                     <span class="muted" th:text="' · ' + ${#temporals.format(f.verifiedAt, 'd MMM, HH:mm')}"></span>
                                     <p class="pre" th:text="${f.actualResult}">Фактический результат</p>
                                     <p class="pre" th:if="${f.returnReason != null}" th:text="'Причина возврата: ' + ${f.returnReason}"></p>
+                                    <div class="files" th:unless="${f.files.isEmpty()}">
+                                        <a class="file" th:each="file : ${f.files}" th:href="@{/attachments/{id}(id=${file.id})}" target="_blank">
+                                            <img th:if="${file.image}" th:src="@{/attachments/{id}(id=${file.id})}" alt="" loading="lazy">
+                                            <span class="file-name" th:text="${file.name}">log.txt</span>
+                                            <span class="muted" th:text="${file.sizeText()}">2 КБ</span>
+                                        </a>
+                                    </div>
                                 </dd>
                             </th:block>
                         </dl>

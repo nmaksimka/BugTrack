@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${project.name})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: slidebar(${project}, 'report')}"></aside>
+    <main class = "content">
+        <div class="crumb" th:text="${project.name}">Веб-портал</div>
+        <div class="page-head">
+            <div>
+                <h1>Отчет по проекту</h1>
+                <p class="subtitle" th:text="${report.deadline != null} ? 'Дедлйн проекта: ' + ${#temporals.format(report.deadline, 'd MMMM yyyy')} : 'Дедлайн проекта не задан'">Дедлайн</p>
+            </div>
+        </div>
+        <div class="columns">
+            <section class="panel">
+                <h2>Сводка</h2>
+                <dl class = "facts">
+                    <dt>Всего багов</dt>
+                    <dd th:text="${report.total}">40</dd>
+                    <dt>Открытых</dt>
+                    <dd th:text="${report.open}">12</dd>
+                    <dt>Просроченных</dt>
+                    <dd>
+                        <span th:text="${report.overdue}">2</span>
+                        <span class="tag warn" th:if="${report.overdue > 0}">внимание</span>
+                    </dd>
+                </dl>
+                <h2>Открытые по приоритету</h2>
+                <dl class="facts">
+                    <th:block th:each="e : ${report.byPriority}">
+                        <dt> 
+                            <span th:replace="~{layout :: priority(${e.key})}"></span>
+                        </dt>
+                        <dd th:text="${e.value}">3</dd>
+                    </th:block>
+                </dl>
+            </section>
+        
+
+            <section class="panel">
+                <h2>По Статусам</h2>
+                <dl class = "facts">
+                    <th:block th:each="e : ${report.byStatus}">
+                        <dt><span th:replace="~{layout :: status(${e.key})}"></span></dt>
+                        <dd th:text="${e.value}">5</dd>
+                    </th:block>
+                </dl>
+            </section>
+        </div>
+
+        <section class="panel">
+            <h2>Релизы</h2>
+            <div class="empty" th:if="${report.releases.isEmpty()}">Релизов пока нет</div>
+            <div class="table-wrap" th:unless="${report.releases.isEmpty()}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Версия</th>
+                        <th>Статус</th>
+                        <th>Плновая дата</th>
+                        <th>Багов</th>
+                        <th>Препятствий</th>
+                        <th>Отчёт</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${report.releases}">
+                            <td class="code"><a th:href="@{/releases/{id}(id=${r.id})}" th:text="${r.version}">1.4.0</a></td>
+                            <td><span th:replace="~{layout :: status(${r.status})}"></span></td>
+                            <td th:text="${r.plannedDate != 0} ? ${#temporals.format(r.plannedDate, 'dd.MM.yyyy')} : '-'">20.12.2026</td>
+                            <td th:text="${r.bugs}">5</td>
+                            <td th:text="${r.obstacles}">0</td>
+                            <td><a th:href="@{/releases/{id}/report.xlsx(id=${r.id})}">.xlsx</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

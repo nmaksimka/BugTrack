@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Релизы')}"></head>
+
+<body>
+  <div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'releases')}"></aside>
+    <main class="content">
+      <div class="crumb" th:text="${project.name}">Веб-портал</div>
+      <h1>Релизы</h1>
+      <div th:replace="~{layout :: flash}"></div>
+      <div class="columns">
+        <section class="panel">
+          <div class="empty" th:if="${releases.releases.isEmpty()}">Релизов пока нет</div>
+          <a class="row-link" th:each="r : ${releases.releases}" th:href="@{/releases/{id}(id=${r.id})}">
+            <span class="row-title">
+              <span th:text="${r.version}">1.4.0</span>
+              <span class="tag" th:text="${r.status.title}">Планируется</span>
+            </span>
+            <span class="row-meta">
+              <span th:if="${r.description != null}" th:text="${r.description}">Исправления входа</span>
+              <span th:text="${r.bugCount} + ' в составе'">5 в составе</span>
+              <span th:if="${r.status.name() == 'PLANNED' and r.obstacles > 0}"
+                th:text="${r.obstacles} + ' не закрыто'">2 не закрыто</span>
+              <span th:if="${r.plannedDate != null}" th:text="'план ' +
+              ${#temporals.format(r.plannedDate, 'd MMMM yyyy')}">план 20 декабря</span>
+            </span>
+          </a>
+        </section>
+        <section class="panel" th:if="${releases.canManage}">
+          <h2>Новый релиз</h2>
+          <form th:action="@{/projects/{id}/releases(id=${project.id})}" th:object="${form}" method="post" class="form"
+            novalidate>
+            <label class="field" th:classappend="${#fields.hasErrors('version')} ?'invalid'">
+              <span>Версия</span>
+              <input type="text" th:field="*{version}" placeholder="1.5.0" maxlength="50">
+              <small th:errors="*{version}"></small>
+            </label>
+            <label class="field" th:classappend="${#fields.hasErrors('description')} ?'invalid'">
+              <span>Описание</span>
+              <textarea th:field="*{description}" rows="3"></textarea>
+              <small th:errors="*{description}"></small>
+            </label>
+            <label class="field">
+              <span>Планируемая дата</span>
+              <input type="date" th:field="*{plannedDate}">
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn primary">Создать релиз</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>

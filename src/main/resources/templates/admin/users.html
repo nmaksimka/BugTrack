@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Администрирование')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar(${project}, 'admin')}"></aside>
+    <main class="content">
+        <div class="page-head">
+            <div>
+                <h1>Пользователи</h1>
+                <p class="subtitle">Блокировка и сброс пароля. В проекты администратор не входит.</p>
+            </div>
+        </div>
+
+        <th:block th:replace="~{layout :: flash}"></th:block>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Почта</th>
+                        <th>Роль</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}" th:classappend="${!u.active} ? 'muted'">
+                        <td th:text="${u.name}">Мария</td>
+                        <td th:text="${u.email}">maria@bugtrack.local</td>
+                        <td th:text="${u.admin} ? 'Администратор' : 'Пользователь'">Пользователь</td>
+                        <td>
+                            <span class="tag" th:if="${u.active}">активен</span>
+                            <span class="tag warn" th:unless="${u.active}">заблокирован</span>
+                        </td>
+                        <td class="link-form">
+                            <form th:if="${u.active}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post">
+                                <button type="submit" class="btn">Заблокировать</button>
+                            </form>
+                            <form th:unless="${u.active}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post">
+                                <button type="submit" class="btn">Разблокировать</button>
+                            </form>
+                            <form th:action="@{admin/users/{id}/password(id=${u.id})}" method="post">
+                                <button type="submit" class="btn">Сбросить пароль</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

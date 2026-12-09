@@ -73,6 +73,13 @@
                                 <input type="date" th:field="*{deadline}">
                             </label>
                         </div>
+                        <label class="field">
+                            <span> Целевой релиз <em class="muted">необязательно</em></span>
+                            <select th:field="*{releaseId}">
+                                <option value="">без релиза</option>
+                                <option th:each="r : ${releases}" th:value="${r.id}" th:text="${r.version}">1.4.0</option>
+                            </select>
+                        </label>
                     </fieldset>
 
                     <fieldset class="when when-duplicate">

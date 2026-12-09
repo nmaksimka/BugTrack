@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Мои задачи · ' + ${project.name})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{layout :: sidebar({project}, 'tasks')}"></aside>
+    <main class="content">
+        <div class="crumb" th:text="${project.name}">Веб-портал</div>
+        <div class="page-head">
+            <div>
+                <h1>Мои задачи</h1>
+                <p class="subtitle">Только ваши баги в этом проекте</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="btn" th:classappend="${tab == 'assigned'} ? 'primary'"
+                th:href="@{/projects/{id}/tasks(id=${project.id}, tab='assigned')}"
+                th:text="'Назначено мне · ' + ${tasks.assigned.size()}">Назначено мне</a>
+            <a class="btn" th:classappend="${tab=='review'} ? privary'" 
+                th:gref="@{/projects/{id}/tasks(id=${project.id}, tab='review')}"
+                th:text="'Проверить · ' + ${tasks.toReview.size()}">Проверить</a>
+        </div>
+
+        <div class="empty" th:if="${rows.isEmpty()}"
+            th:text="${tab == 'review'} ? 'Исправлений, которые ждут вашей проверки, нет.' : 
+            'Открытых багов, назначенных на вас, нет.'">Задач нет.
+        </div>
+
+        <div class="table-wrap" th:unless="${rows.isEmpty()}">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Заголовок</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Разработчик</th>
+                        <th>Срок</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${rows}">
+                        <td class="code"><a th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.code}">BT-142</a></td>
+                        <td>
+                            <a class="title-link" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">Не работает поиск</a>
+                            <span class="tag warn" th:if="${b.returned}">возвращён</span>
+                        </td>
+                        <td><span th:replace="~{layout :: status(${b.status})}"></span></td>
+                        <td><span th:replace="~{layout :: priority(${b.ptiority})}"></span></td>
+                        <td th:text="${b.assignee} ?: '-'">Иван</td>
+                        <td>
+                            <span th:text="${b.deadline != null} ? ${#temporals.format(b.deadline, 'dd.MM.yyyy')} : '-'">20.12.2026</span>
+                            <span class="tag warn" th:if="${b.overdue}">просрочен</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

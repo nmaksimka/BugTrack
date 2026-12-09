@@ -14,7 +14,7 @@
             <h1>Проверка исправления</h1>
             <p class="subtitle" th:text="${card.code} + ' · ' + ${card.title}">ВТ-1 · Ошибка входа</p>
 
-            <div class="alert error" th:if="${error}" th:text="${error}">Ошибка</div>
+           <th:block th:replace="~{layout :: flash}"></th:block>
 
             <div class="columns">
                 <section class="panel" th:with="f=${fix.attempts[0]}">
@@ -44,6 +44,7 @@
                     <form th:action="@{/bugs/{id}/verify(id=${card.id})}"
                         th:object="${form}"
                         method="post"
+                        enctype="multipart/form-data"
                         class="form"
                         novalidate>
 
@@ -76,9 +77,28 @@
                         <small th:errors="*{reason}"></small>
                     </label>
 
+                    <label class="field">
+                        <span>Свидетельства <em class="muted">скриншоты, логи - до 5 по 10 МБ</em></span>
+                        <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.txt,.pdf,.log,.pdf,.zip">
+                    </label>
+
                     <div class="actions">
                         <button type="submit" class="btn primary">Сохранить результат</button>
                         <a class="btn" th:href="@{/bugs/{id}(id=${card.id})}">Отмена</a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Не получаеться проверить?</h2>
+                <p class="muted">Например, сборка недоступна. Баг останется на проверке, разрботчик получит уведомление.</p>
+                <form th:action="@{/bugs/{id}/obstacle(id=${card.id})}" method="post" class="form">
+                    <label>
+                        <span>Препятствие</span>
+                        <textarea name="text" rows="3" maxlength="2000" required></textarea>
+                    </label>
+                    <div class="action">
+                        <button type="submit" class="btn">Записать Препятствие</button>
                     </div>
                 </form>
             </section>
