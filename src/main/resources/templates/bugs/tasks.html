@@ -17,7 +17,7 @@
             <a class="btn" th:classappend="${tab == 'assigned'} ? 'primary'"
                 th:href="@{/projects/{id}/tasks(id=${project.id}, tab='assigned')}"
                 th:text="'Назначено мне · ' + ${tasks.assigned.size()}">Назначено мне</a>
-            <a class="btn" th:classappend="${tab=='review'} ? primary'"
+            <a class="btn" th:classappend="${tab=='review'} ? 'primary'"
                 th:href="@{/projects/{id}/tasks(id=${project.id}, tab='review')}"
                 th:text="'Проверить · ' + ${tasks.toReview.size()}">Проверить</a>
         </div>

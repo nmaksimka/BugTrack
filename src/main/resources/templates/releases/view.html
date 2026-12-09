@@ -85,6 +85,17 @@
                                 <input type="text" name="reason" placeholder="Причина" required maxlength="500">
                                 <button type="submit" class="btn">Исключить</button>
                             </form>
+                            <form th:if="${release.canManage} and !i.excluded and !release.targets.isEmpty()}"
+                                  th:action="@{/releases/{r}/items/{i}/move(r=${release.id}, i=${i.id})}" method="post"
+                                  class="inline-form">
+                                <select name="target">
+                                    <option th:each="t : ${release.targets}" th:value="${t.id}"
+                                            th:text="${t.version}">1.5.0
+                                    </option>
+                                </select>
+                                <input type="text" name="reason" placeholder="Причина" required>
+                                <button type="submit" class="btn">Перенести</button>
+                            </form>
                         </td>
                     </tr>
                     </tbody>
@@ -106,17 +117,6 @@
                     </label>
                 </div>
                 <button type="submit" class="btn">Добавить</button>
-            </form>
-            <form th:if="${release.canManage} and !i.excluded and !release.targets.isEmpty()}"
-                  th:action="@{/releases/{r}/items/{i}/move(r=${release.id}, i=${i.id})}" method="post"
-                  class="inline-form">
-                <select name="target">
-                    <option th:each="t : ${release.targets}" th:value="${t.id}"
-                            th:text="${t.version}">1.5.0
-                    </option>
-                </select>
-                <input type="text" name="reason" placeholder="Причина" required>
-                <button type="submit" class="btn">Перенести</button>
             </form>
         </section>
     </main>

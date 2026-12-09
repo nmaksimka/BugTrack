@@ -93,7 +93,7 @@ public class ProjectController {
     public String changeDeadline(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadline,
                             @RequestParam(defaultValue = "") String reason, RedirectAttributes redirectAttributes) {
-        return act(projectId, redirectAttributes, "Участник добавлен",
+        return act(projectId, redirectAttributes, "Дедлайн изменён",
                 () -> projectService.changeDeadline(user.id(), projectId, deadline, reason));
     }
 

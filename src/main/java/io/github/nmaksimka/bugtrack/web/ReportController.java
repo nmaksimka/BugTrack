@@ -28,7 +28,7 @@ public class ReportController {
         this.projectService = projectService;
     }
 
-    @GetMapping("/projects/{projectId}/report}")
+    @GetMapping("/projects/{projectId}/report")
     public String projectReport(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId, Model model) {
         model.addAttribute("project", projectService.ref(user.id(), projectId));
         model.addAttribute("report", reportService.projectReport(user.id(), projectId));
