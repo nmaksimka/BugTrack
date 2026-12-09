@@ -448,6 +448,9 @@ em.muted {
 .s-in_review { background: #fdeee3; color: #b2541a; }
 .s-closed { background: var(--ok-bg); color: var(--ok); }
 .s-rejected, .s-duplicate { background: #eef0f4; color: #6b7484; }
+.s-planned {background:#e8eefc; color: #2f5bd3 }
+.s-released{background: var(--ok-bg); color: var(--bg);}
+.s-cancelled{background: #eef0f4; color: #6b7484;}
 
 .prio {
     font-size: 14px;
