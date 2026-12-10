@@ -85,7 +85,7 @@
                                 <input type="text" name="reason" placeholder="Причина" required maxlength="500">
                                 <button type="submit" class="btn">Исключить</button>
                             </form>
-                            <form th:if="${release.canManage} and !i.excluded and !release.targets.isEmpty()}"
+                            <form th:if="${release.canManage and !i.excluded and !release.targets.isEmpty()}"
                                   th:action="@{/releases/{r}/items/{i}/move(r=${release.id}, i=${i.id})}" method="post"
                                   class="inline-form">
                                 <select name="target">
