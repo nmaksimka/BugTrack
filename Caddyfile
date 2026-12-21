@@ -1,7 +1,7 @@
 https://{$PUBLIC_HOST} {
     tls {
         issuer acme {
-            ca https://acme-v02.api.letsencrypt.org/directory
+            dir https://acme-v02.api.letsencrypt.org/directory
             profile shortlived
         }
     }
@@ -10,3 +10,4 @@ https://{$PUBLIC_HOST} {
     }
     reverse_proxy app:8080
 }
+
