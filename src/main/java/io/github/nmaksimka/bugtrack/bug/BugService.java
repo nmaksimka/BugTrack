@@ -229,7 +229,7 @@ public class BugService {
     private void saveAttachments(Bug bug, Membership me, List<AttachmentStorage.UploadedFile> files,
                                  Comment comment) {
         for (AttachmentStorage.UploadedFile file : files) {
-            String key = storage.store(file);
+            String key = storage.store(file, me.getUser().getId(), bug.getId());
             Attachment attachment = new Attachment(bug, file.name(), file.contentType(), file.size(), key, me);
             if (comment != null) {
                 attachment.attachTo(comment);

@@ -12,4 +12,5 @@ RUN useradd --system bugtrack && mkdir storage && chown bugtrack storage
 COPY --from=build /src/app.jar app.jar
 USER bugtrack
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-XX:ActiveProcessorCount=2", "-XX:+UseSerialGC", "-jar", "app.jar"]
+

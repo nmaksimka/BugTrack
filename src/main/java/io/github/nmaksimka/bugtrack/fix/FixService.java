@@ -127,7 +127,7 @@ public class FixService {
         };
         verificationResultRepository.save(result);
         for(AttachmentStorage.UploadedFile file : evidence) {
-            Attachment attachment = new Attachment(bug, file.name(), file.contentType(), file.size(), attachmentStorage.store(file), me);
+            Attachment attachment = new Attachment(bug, file.name(), file.contentType(), file.size(), attachmentStorage.store(file, me.getUser().getId(), bug.getId()), me);
             attachment.attachTo(result);
             attachmentRepository.save(attachment);
         }

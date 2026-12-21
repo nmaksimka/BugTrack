@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0
+      connection-timeout: 30000
+  docker:
+    compose:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 26MB
+bugtrack:
+  demo-data: false
+  mail-enabled: false
+  base-url: ${RENDER_EXTERNAL_URL}
+  supabase-url: ${SUPABASE_URL}
+  supabase-secret-key: ${SUPABASE_SECRET_KEY}
+  supabase-bucket: ${SUPABASE_BUCKET:bugtrack-attachments}
