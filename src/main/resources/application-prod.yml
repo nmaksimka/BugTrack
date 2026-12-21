@@ -29,7 +29,6 @@ spring:
 bugtrack:
   demo-data: false
   mail-enabled: false
-  base-url: ${RENDER_EXTERNAL_URL}
-  supabase-url: ${SUPABASE_URL}
-  supabase-secret-key: ${SUPABASE_SECRET_KEY}
-  supabase-bucket: ${SUPABASE_BUCKET:bugtrack-attachments}
+  base-url: ${BUGTRACK_BASE_URL}
+  storage-dir: ${BUGTRACK_STORAGE_DIR:/app/storage}
+  storage-quota-enabled: true

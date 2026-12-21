@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:17.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bugtrack
+      POSTGRES_USER: bugtrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bugtrack -d bugtrack"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 350m
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  app:
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    user: "10001:10001"
+    command: ["java", "-Xms128m", "-Xmx384m", "-XX:ActiveProcessorCount=1", "-XX:+UseSerialGC", "-jar", "/app/app.jar"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bugtrack
+      SPRING_DATASOURCE_USERNAME: bugtrack
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      BUGTRACK_BASE_URL: https://${PUBLIC_HOST}
+      BUGTRACK_STORAGE_DIR: /app/storage
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+      - ./storage:/app/storage
+    mem_limit: 850m
+    logging: *logs
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 120m
+    logging: *logs
+
+volumes:
+  db:
+  caddy-data:
+  caddy-config:
