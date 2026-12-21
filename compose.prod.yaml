@@ -32,7 +32,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bugtrack
       SPRING_DATASOURCE_USERNAME: bugtrack
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      BUGTRACK_BASE_URL: https://${PUBLIC_HOST}
+      BUGTRACK_BASE_URL: https://${PUBLIC_DOMAIN:-bug-tracker-team17.duckdns.org}
       BUGTRACK_STORAGE_DIR: /app/storage
     volumes:
       - ./app.jar:/app/app.jar:ro
@@ -49,6 +49,7 @@ services:
       - "443:443"
     environment:
       PUBLIC_HOST: ${PUBLIC_HOST}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-bug-tracker-team17.duckdns.org}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
