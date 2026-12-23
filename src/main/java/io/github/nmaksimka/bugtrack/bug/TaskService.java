@@ -3,6 +3,7 @@ package io.github.nmaksimka.bugtrack.bug;
 import io.github.nmaksimka.bugtrack.fix.FixAttemptRepository;
 import io.github.nmaksimka.bugtrack.project.Membership;
 import io.github.nmaksimka.bugtrack.project.ProjectService;
+import io.github.nmaksimka.bugtrack.project.ProjectRole;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +30,8 @@ public class TaskService {
         List<BugRow> assigned = bugRepository.findAssigned(projectId, me.getId(), FINAL_STATUSES).stream()
                 .map(bug -> BugRow.of(bug, today))
                 .toList();
-        List<BugRow> toReview = fixAttemptRepository.findWaitingFor(me.getId(), BugStatus.IN_REVIEW).stream()
+        List<BugRow> toReview = !me.has(ProjectRole.TESTER) ? List.of() :
+                fixAttemptRepository.findWaitingFor(projectId, me.getId(), BugStatus.IN_REVIEW).stream()
                 .map(attempt -> BugRow.of(attempt.getBug(), today))
                 .toList();
         return new MyTasks(assigned, toReview);

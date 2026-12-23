@@ -14,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -55,9 +56,12 @@ public class FixAttempt extends BaseEntity {
     @JoinColumn(name = "developer_id")
     private Membership developer;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewer_id")
     private Membership reviewer;
+
+    @Version
+    private long version;
 
     @Column(name = "submitted_at", nullable = false)
     private Instant submittedAt;
@@ -69,10 +73,10 @@ public class FixAttempt extends BaseEntity {
         if (details.changeLinks().isEmpty() && isBlank(details.noLinkReason())) {
             throw new DomainException("Добавьте ссылку на изменение или укажите, почему её нет");
         }
-        if (reviewer.getId().equals(developer.getId())) {
+        if (reviewer != null && reviewer.getId().equals(developer.getId())) {
             throw new DomainException("Проверяющий должен быть другим участником");
         }
-        if (!reviewer.has(ProjectRole.TESTER)) {
+        if (reviewer != null && !reviewer.has(ProjectRole.TESTER)) {
             throw new DomainException("Проверяющий должен быть тестировщиком проекта");
         }
         this.bug = bug;
@@ -130,6 +134,17 @@ public class FixAttempt extends BaseEntity {
 
     public Membership getReviewer() {
         return reviewer;
+    }
+
+    public void claimReviewer(Membership tester) {
+        if (reviewer != null) {
+            throw new DomainException("Проверяющий уже назначен");
+        }
+        if (!tester.has(ProjectRole.TESTER) || tester.getId().equals(developer.getId())
+                || !tester.getProject().getId().equals(bug.getProject().getId())) {
+            throw new DomainException("Проверку может взять другой тестировщик этого проекта");
+        }
+        reviewer = tester;
     }
 
     public Instant getSubmittedAt() {

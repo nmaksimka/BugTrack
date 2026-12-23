@@ -65,7 +65,7 @@
                 <label class="field" th:classappend="${#fields.hasErrors('reviewerId')} ? 'invalid'">
                     <span>Проверяющий</span>
                     <select th:field="*{reviewerId}">
-                        <option value="">Выберите тестировщика</option>
+                        <option value="">Любой тестировщик проекта</option>
                         <option th:each="r : ${fix.reviewers}" th:value="${r.id}" th:text="${r.name}">Анна</option>
                     </select>
                     <small th:errors="*{reviewerId}"></small>

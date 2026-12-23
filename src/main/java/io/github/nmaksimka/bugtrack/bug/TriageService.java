@@ -103,6 +103,9 @@ public class TriageService {
             target = " · релиз " + release.getVersion();
         }
         if (assignee == null) {
+            notifications.notify(bug.getProject().getActiveMemberships().stream()
+                            .filter(m -> m.has(ProjectRole.DEVELOPER)).map(Membership::getUser).toList(),
+                    me.getUser(), "Новый баг доступен для работы " + bug.getCode() + ": " + bug.getTitle(), BugService.link(bug));
             return bug.getStatus().getTitle() + " · без исполнителя" + target;
         }
         notifications.notify(List.of(assignee.getUser()), me.getUser(),

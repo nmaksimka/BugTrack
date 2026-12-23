@@ -66,7 +66,11 @@ public class FixService {
         boolean canSubmit = bug.getStatus() == BugStatus.IN_PROGRESS
                 && bug.getAssignee() != null && bug.getAssignee().getId().equals(me.getId());
         boolean canVerify = bug.getStatus() == BugStatus.IN_REVIEW
-                && !all.isEmpty() && all.get(0).getReviewer().getId().equals(me.getId());
+                && !all.isEmpty() && all.get(0).getReviewer() != null
+                && all.get(0).getReviewer().getId().equals(me.getId()) && me.has(ProjectRole.TESTER);
+        boolean canClaim = bug.getStatus() == BugStatus.IN_REVIEW && !all.isEmpty()
+                && all.get(0).getReviewer() == null && me.has(ProjectRole.TESTER)
+                && !all.get(0).getDeveloper().getId().equals(me.getId());
         List<Option> reviewers = bug.getProject().getActiveMemberships().stream()
                 .filter(membership -> membership.has(ProjectRole.TESTER))
                 .filter(membership -> !membership.getId().equals(me.getId()))
@@ -75,7 +79,7 @@ public class FixService {
                 .filter(release -> release.getStatus() == ReleaseStatus.PLANNED)
                 .map(release -> new Option(release.getId(), release.getVersion()))
                 .toList();
-        return new FixPanel(views, canSubmit, canVerify, reviewers, plannedReleases);
+        return new FixPanel(views, canSubmit, canVerify, canClaim, reviewers, plannedReleases);
     }
 
     @Transactional
@@ -92,10 +96,11 @@ public class FixService {
                 throw new DomainException("Ссылка должна начинаться с http:// или https://");
             }
         }
-        Membership reviewer = Optional.ofNullable(submitCommand.reviewerId())
+        Membership reviewer = submitCommand.reviewerId() == null ? null : Optional.ofNullable(submitCommand.reviewerId())
                 .flatMap(membershipRepository::findById)
                 .filter(Membership::isActive)
                 .filter(membership -> membership.getProject().getId().equals(bug.getProject().getId()))
+                .filter(membership -> membership.has(ProjectRole.TESTER))
                 .orElseThrow(() -> new DomainException("Выберите проверяющего из участников проекта"));
         int number = fixAttemptRepository.countByBugId(bug.getId()) + 1;
         FixAttempt attempt = new FixAttempt(bug, number, submitCommand.details(), me, reviewer);
@@ -103,10 +108,28 @@ public class FixService {
         bug.submitForReview(me);
         fixAttemptRepository.save(attempt);
         historyEntryRepository.save(new HistoryEntry(bug, me, "Исправление № " + number + " передано на проверку", before,
-                bug.getStatus().getTitle() + " . " + reviewer.getUser().getName()));
-        notificationService.notify(List.of(reviewer.getUser()), me.getUser(),
+                bug.getStatus().getTitle() + " · " + (reviewer == null ? "без проверяющего" : reviewer.getUser().getName())));
+        notificationService.notify(reviewer == null ? bug.getProject().getActiveMemberships().stream()
+                        .filter(m -> m.has(ProjectRole.TESTER) && !m.getId().equals(me.getId()))
+                        .map(Membership::getUser).toList() : List.of(reviewer.getUser()), me.getUser(),
                 "Проверьте исправление бага " + bug.getCode() + ": " +  bug.getTitle(), link(bug));
         bugRepository.saveAndFlush(bug);
+    }
+
+    @Transactional
+    public void claimReview(UUID userId, UUID bugId, long version) {
+        BugAccess.Access access = bugAccess.require(userId, bugId);
+        Bug bug = access.bug();
+        bug.requireVersion(version);
+        if (bug.getStatus() != BugStatus.IN_REVIEW) {
+            throw new DomainException("Баг сейчас не на проверке");
+        }
+        FixAttempt attempt = fixAttemptRepository.findByBugIdOrderByNumberDesc(bugId).stream()
+                .findFirst().orElseThrow(() -> new DomainException("У бага нет исправлений"));
+        attempt.claimReviewer(access.me());
+        fixAttemptRepository.saveAndFlush(attempt);
+        historyEntryRepository.save(new HistoryEntry(bug, access.me(), "Проверка взята в работу", null,
+                access.me().getUser().getName()));
     }
 
     @Transactional
@@ -130,6 +153,10 @@ public class FixService {
         FixAttempt attempt = fixAttemptRepository.findByBugIdOrderByNumberDesc(bug.getId()).stream()
                 .findFirst()
                 .orElseThrow(() -> new DomainException("У бага нет исправлений"));
+        if (!me.has(ProjectRole.TESTER) || attempt.getReviewer() == null
+                || !attempt.getReviewer().getId().equals(me.getId())) {
+            throw new ForbiddenException("Сначала возьмите проверку в работу");
+        }
         String before = bug.getStatus().getTitle();
         Release fixRelease = command.verdict() == Verdict.CONFIRMED ? plannedRelease(bug, command.releaseId()) : null;
         VerificationResult result = switch (command.verdict()) {
@@ -162,7 +189,8 @@ public class FixService {
         FixAttempt attempt = fixAttemptRepository.findByBugIdOrderByNumberDesc(bug.getId()).stream()
                 .findFirst()
                 .orElseThrow(() -> new DomainException("У бага нет исправлений"));
-        if(bug.getStatus() != BugStatus.IN_REVIEW || !attempt.getReviewer().getId().equals(me.getId())) {
+        if(bug.getStatus() != BugStatus.IN_REVIEW || attempt.getReviewer() == null
+                || !attempt.getReviewer().getId().equals(me.getId()) || !me.has(ProjectRole.TESTER)) {
             throw new ForbiddenException("Препятствие записывает назначенный проверяющий, пока баг на проверке");
         }
         commentRepository.save(Comment.obstacle(bug, me, text));
@@ -184,7 +212,7 @@ public class FixService {
         return new AttemptView(
                 fixAttempt.getNumber(),
                 fixAttempt.getDeveloper().getUser().getName(),
-                fixAttempt.getReviewer().getUser().getName(),
+                fixAttempt.getReviewer() == null ? "не назначен" : fixAttempt.getReviewer().getUser().getName(),
                 fixAttempt.getDescription(),
                 fixAttempt.getChangeLinks(),
                 fixAttempt.getNoLinkReason(),
@@ -208,7 +236,7 @@ public class FixService {
 
     public record SubmitCommand(long version, UUID reviewerId, FixDetails details) {}
     public record VerifyCommand(long version, Verdict verdict, String actualResult, UUID releaseId, String reason) {}
-    public record FixPanel(List<AttemptView> attempts, boolean canSubmit, boolean canVerify, List<Option> reviewers, List<Option> releases) {}
+    public record FixPanel(List<AttemptView> attempts, boolean canSubmit, boolean canVerify, boolean canClaim, List<Option> reviewers, List<Option> releases) {}
     public record AttemptView(int number, String developer, String reviewer, String description, List<String> links,
                               String noLinkReason, String build, String environment, String instruction,
                               LocalDateTime submittedAt, Verdict verdict, String actualResult, String returnReason, String release, LocalDateTime verifiedAt,

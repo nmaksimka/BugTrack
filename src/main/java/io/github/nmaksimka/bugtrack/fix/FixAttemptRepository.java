@@ -15,9 +15,11 @@ public interface FixAttemptRepository extends JpaRepository<FixAttempt, UUID> {
 
     @Query("""
             select f from FixAttempt f join fetch f.bug b left join fetch b.assignee a left join fetch a.user
-            where f.reviewer.id = :reviewerId and b.status = :status
+            left join f.reviewer r
+            where b.project.id = :projectId and b.status = :status
+                    and (r.id = :reviewerId or (r is null and f.developer.id <> :reviewerId))
                     and f.number = (select max(o.number) from FixAttempt o where o.bug = b)
             order by b.number desc
         """)
-    List<FixAttempt> findWaitingFor(UUID reviewerId, BugStatus status);
+    List<FixAttempt> findWaitingFor(UUID projectId, UUID reviewerId, BugStatus status);
 }

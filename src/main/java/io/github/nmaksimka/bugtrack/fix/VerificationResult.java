@@ -50,7 +50,7 @@ public class VerificationResult extends BaseEntity {
 
     private VerificationResult(FixAttempt fixAttempt, Verdict verdict, String actualResult,
                                String returnReason, Release fixRelease, Membership tester) {
-        if (!fixAttempt.getReviewer().getId().equals(tester.getId())) {
+        if (fixAttempt.getReviewer() == null || !fixAttempt.getReviewer().getId().equals(tester.getId())) {
             throw new DomainException("Проверку выполняет назначенный проверяющий");
         }
         this.fixAttempt = fixAttempt;

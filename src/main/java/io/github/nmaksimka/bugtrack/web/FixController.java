@@ -59,6 +59,18 @@ public class FixController {
         return submitPage(user, bugService.card(user.id(), bugId), model);
     }
 
+    @PostMapping("/bugs/{bugId}/claim-review")
+    public String claimReview(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId,
+                              @RequestParam long version, RedirectAttributes redirect) {
+        try {
+            fixService.claimReview(user.id(), bugId, version);
+            redirect.addFlashAttribute("success", "Проверка взята в работу");
+        } catch (DomainException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/bugs/" + bugId;
+    }
+
     @GetMapping("/bugs/{bugId}/verify")
     public String verifyForm(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId, Model model) {
         BugCard bugCard = bugService.card(user.id(), bugId);
@@ -124,7 +136,7 @@ public class FixController {
 
     public record SubmitForm(
         long version,
-        @NotNull(message = "Выберите проверяющего") UUID reviewerId,
+        UUID reviewerId,
         @NotBlank(message = "Опишите, что исправлено") @Size(max = 4000, message = "Не длиннее 4000 символов") String description,
         @Size(max = 2000, message = "Слишком много ссылок") String links,
         @Size(max = 500, message = "Не длиннее 500 символов") String noLinkReason,

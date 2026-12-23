@@ -26,6 +26,10 @@
                 </form>
                 <a class="btn" th:if="${card.can.edit}" th:href="@{/bugs/{id}/edit(id=${card.id})}">Изменить описание</a>
                 <a class="btn primary" th:if="${fix.canSubmit}" th:href="@{/bugs/{id}/fix(id=${card.id})}">Передать исправление</a>
+                <form th:if="${fix.canClaim}" th:action="@{/bugs/{id}/claim-review(id=${card.id})}" method="post">
+                    <input type="hidden" name="version" th:value="${card.version}">
+                    <button class="btn primary" type="submit">Взять проверку</button>
+                </form>
                 <a class="btn primary" th:if="${fix.canVerify}" th:href="@{/bugs/{id}/verify(id=${card.id})}">Проверить исправления</a>
             </div>
         </div>
