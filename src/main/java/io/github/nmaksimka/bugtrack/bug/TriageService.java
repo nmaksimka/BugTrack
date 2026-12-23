@@ -97,6 +97,7 @@ public class TriageService {
                     .filter(rel -> rel.getStatus() == ReleaseStatus.PLANNED)
                     .orElseThrow(() -> new DomainException("Выберите планируемый релиз этого проекта"));
             if(!release.contains(bug)) {
+                releases.requireAvailable(bug.getId(), release.getId());
                 release.addBug(bug, false);
             }
             target = " · релиз " + release.getVersion();

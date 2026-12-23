@@ -92,6 +92,7 @@ public class ReleaseService {
         if(bug.getStatus() == BugStatus.REJECTED || bug.getStatus() == BugStatus.DUPLICATE) {
             throw new DomainException(bug.getCode() + " — «" + bug.getStatus().getTitle() + "», в релиз его не включить");
         }
+        releaseRepository.requireAvailable(bug.getId(), release.getId());
         release.addBug(bug, blocksReleases);
         historyEntryRepository.save(new HistoryEntry(bug, me, "Добавлен в релиз", null, release.getVersion()));
     }
@@ -134,6 +135,10 @@ public class ReleaseService {
         ReleaseItem item = release.getItems().stream()
                 .filter(i -> i.getId().equals(itemId))
                 .findFirst().orElseThrow(() -> new NotFoundException("Такого бага нет с составе релиза"));
+        if (!item.isIncluded()) {
+            throw new DomainException("Баг уже исключён из релиза");
+        }
+        releaseRepository.requireAvailable(item.getBug().getId(), release.getId());
         item.moveTo(target, reason);
         historyEntryRepository.save(new HistoryEntry(item.getBug(), me, "Перенесён в другой релиз", release.getVersion(), target.getVersion()));
 

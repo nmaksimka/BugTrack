@@ -132,6 +132,7 @@ public class FixService {
             attachmentRepository.save(attachment);
         }
         if(fixRelease != null && !fixRelease.contains(bug)) {
+            releaseRepository.requireAvailable(bug.getId(), fixRelease.getId());
             fixRelease.addBug(bug, false);
             historyEntryRepository.save(new HistoryEntry(bug, me, "Добавлен в релиз", null, fixRelease.getVersion()));
         }
