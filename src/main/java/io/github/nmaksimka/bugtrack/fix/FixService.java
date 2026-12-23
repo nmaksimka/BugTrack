@@ -35,11 +35,13 @@ public class FixService {
     private final CommentRepository commentRepository;
     private final AttachmentRepository attachmentRepository;
     private final AttachmentStorage attachmentStorage;
+    private final BugLinkRepository bugLinks;
 
     public FixService(BugAccess access, BugRepository bugRepository, FixAttemptRepository attemptRepository,
                       VerificationResultRepository verificationResultRepository, MembershipRepository membershipRepository,
                       ReleaseRepository releaseRepository, HistoryEntryRepository historyEntryRepository,
-                      NotificationService notificationService, CommentRepository commentRepository, AttachmentRepository attachmentRepository, AttachmentStorage attachmentStorage) {
+                      NotificationService notificationService, CommentRepository commentRepository, AttachmentRepository attachmentRepository, AttachmentStorage attachmentStorage,
+                      BugLinkRepository bugLinks) {
         this.bugAccess = access;
         this.bugRepository = bugRepository;
         this.fixAttemptRepository = attemptRepository;
@@ -51,6 +53,7 @@ public class FixService {
         this.commentRepository = commentRepository;
         this.attachmentRepository = attachmentRepository;
         this.attachmentStorage = attachmentStorage;
+        this.bugLinks = bugLinks;
     }
 
     @Transactional(readOnly = true)
@@ -115,6 +118,14 @@ public class FixService {
         bug.requireVersion(command.version());
         if(bug.getStatus() != BugStatus.IN_REVIEW) {
             throw new DomainException("Баг сейчас не на проверке");
+        }
+        if (command.verdict() == Verdict.CONFIRMED) {
+            List<Bug> blockers = bugLinks.findOpenBlockers(bugId, LinkType.BLOCKS,
+                    List.of(BugStatus.CLOSED, BugStatus.REJECTED, BugStatus.DUPLICATE));
+            if (!blockers.isEmpty()) {
+                throw new DomainException("Сначала завершите блокирующие баги: " +
+                        String.join(", ", blockers.stream().map(Bug::getCode).toList()));
+            }
         }
         FixAttempt attempt = fixAttemptRepository.findByBugIdOrderByNumberDesc(bug.getId()).stream()
                 .findFirst()

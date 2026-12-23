@@ -153,6 +153,9 @@ public class BugService {
         BugAccess.Access a = access.require(userId, bugId);
         Bug bug = a.bug();
         Bug target = access.findInProject(bug.getProject(), targetCode);
+        if (type == LinkType.BLOCKS && !bug.getStatus().isFinal() && target.getStatus() == BugStatus.CLOSED) {
+            throw new DomainException("Нельзя заблокировать уже закрытый баг");
+        }
         if (links.existsBySourceIdAndTargetIdAndType(bug.getId(), target.getId(), type)) {
             throw new DomainException("Такая связь уже есть");
         }

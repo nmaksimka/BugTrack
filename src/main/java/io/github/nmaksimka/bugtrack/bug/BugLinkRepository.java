@@ -15,4 +15,10 @@ public interface BugLinkRepository extends JpaRepository<BugLink, UUID> {
     List<BugLink> findAllFor(UUID bugId);
 
     boolean existsBySourceIdAndTargetIdAndType(UUID sourceId, UUID targetId, LinkType type);
+
+    @Query("""
+            select l.source from BugLink l
+            where l.target.id = :bugId and l.type = :type and l.source.status not in :finalStatuses
+            """)
+    List<Bug> findOpenBlockers(UUID bugId, LinkType type, java.util.Collection<BugStatus> finalStatuses);
 }
