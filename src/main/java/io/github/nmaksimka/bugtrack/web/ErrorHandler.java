@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 @ControllerAdvice
 public class ErrorHandler {
@@ -42,7 +43,13 @@ public class ErrorHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public String tooLarge(Model model) {
-        return message(model, "Файлы слишком большие", "Один файл — до 10 МБ, все файлы за раз — до 50 МБ.");
+        return message(model, "Файлы слишком большие", "Проверьте размер каждого файла и общий размер вложений.");
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String invalidUpload(Model model) {
+        return message(model, "Не удалось загрузить вложения", "Файлы не сохранены. Вернитесь к форме и выберите их повторно.");
     }
 
     private static String message(Model model, String title, String message) {

@@ -111,6 +111,28 @@ class BugPagesTest extends IntegrationTest {
     }
 
     @Test
+    void createWithMultipleFilesDisplaysAndDownloadsEach() throws Exception {
+        MockMultipartFile first = new MockMultipartFile("files", "first.png", "image/png", new byte[]{1, 2});
+        MockMultipartFile second = new MockMultipartFile("files", "second.webp", "image/webp", new byte[]{3, 4});
+        String location = mvc.perform(multipart("/projects/{id}/bugs", portal.getId()).file(first).file(second)
+                        .param("title", "Several files")
+                        .param("steps", "Open").param("expected", "OK").param("actual", "Error")
+                        .param("environment", "Firefox").param("priority", "LOW").param("severity", "MINOR")
+                        .with(user(anna)).with(csrf()))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        String page = mvc.perform(get(location).with(user(anna))).andExpect(status().isOk())
+                .andExpect(content().string(containsString("first.png")))
+                .andExpect(content().string(containsString("second.webp")))
+                .andReturn().getResponse().getContentAsString();
+        var matches = java.util.regex.Pattern.compile("href=\"(/attachments/[0-9a-f-]+)\"").matcher(page);
+        var links = matches.results().map(m -> m.group(1)).distinct().toList();
+        assertThat(links).hasSize(2);
+        for (String link : links) {
+            mvc.perform(get(link).with(user(anna))).andExpect(status().isOk());
+        }
+    }
+
+    @Test
     void invalidBugFormShowsErrors() throws Exception {
         mvc.perform(multipart("/projects/{id}/bugs", portal.getId())
                         .param("title", "")

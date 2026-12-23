@@ -73,8 +73,8 @@
             </div>
 
             <label class="field" th:if="${editing == null}">
-                <span>Вложения <em class="muted">до 5 файлов по 10 МБ: png, jpg, gif, txt, log, pdf, zip</em></span>
-                <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.txt,.log,.pdf,.zip">
+                <span>Вложения <em class="muted">до 5 файлов по 5 МБ на сервере: png, jpg, jpeg, webp, txt, log, pdf</em></span>
+                <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.txt,.log,.pdf">
             </label>
 
             <div class="actions">

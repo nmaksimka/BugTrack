@@ -18,7 +18,12 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 50MB
+      max-request-size: 51MB
+
+server:
+  tomcat:
+    max-part-count: 50
+    max-part-header-size: 2KB
 
 bugtrack:
   demo-data: true
