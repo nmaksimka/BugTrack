@@ -119,11 +119,39 @@ public class BugService {
 
     @Transactional
     public void edit(UUID userId, UUID bugId, long version, BugDescription description) {
+        edit(userId, bugId, version, description, List.of(), Set.of());
+    }
+
+    @Transactional
+    public void edit(UUID userId, UUID bugId, long version, BugDescription description,
+                     List<MultipartFile> files, Set<UUID> removeFiles) {
         BugAccess.Access a = access.require(userId, bugId);
         Bug bug = a.bug();
         bug.requireVersion(version);
         boolean wasNeedsInfo = bug.getStatus() == BugStatus.NEEDS_INFO;
         bug.edit(a.me(), description);
+        List<AttachmentStorage.UploadedFile> added = storage.accept(files);
+        Set<UUID> removed = removeFiles == null ? Set.of() : removeFiles;
+        List<Attachment> current = attachments.findAllByBug(bugId).stream()
+                .filter(f -> f.getComment() == null && f.getVerificationResult() == null).toList();
+        List<Attachment> deleting = current.stream().filter(f -> removed.contains(f.getId())).toList();
+        if (deleting.size() != removed.size()) {
+            throw new DomainException("Можно удалить только вложения описания этого бага");
+        }
+        if (current.size() - deleting.size() + added.size() > 5) {
+            throw new DomainException("В описании может быть не более 5 файлов");
+        }
+        bugs.saveAndFlush(bug);
+        for (Attachment file : deleting) {
+            attachments.delete(file);
+            storage.deleteAfterCommit(file.getStorageKey());
+            history.save(new HistoryEntry(bug, a.me(), "Удалено вложение", file.getFileName(), null));
+        }
+        attachments.flush();
+        saveAttachments(bug, a.me(), added, null);
+        for (AttachmentStorage.UploadedFile file : added) {
+            history.save(new HistoryEntry(bug, a.me(), "Добавлено вложение", null, file.name()));
+        }
         history.save(new HistoryEntry(bug, a.me(), "Описание изменено",
                 wasNeedsInfo ? BugStatus.NEEDS_INFO.getTitle() : null,
                 wasNeedsInfo ? bug.getStatus().getTitle() : null));

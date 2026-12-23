@@ -19,7 +19,7 @@
 
         <form th:object="${form}" method="post" class="form panel" novalidate
               th:action="${editing == null} ? @{/projects/{id}/bugs(id=${project.id})} : @{/bugs/{id}/edit(id=${editing.id})}"
-              th:attr="enctype=${editing == null} ? 'multipart/form-data' : 'application/x-www-form-urlencoded'">
+              enctype="multipart/form-data">
             <input type="hidden" name="version" th:if="${editing != null}" th:value="${version}">
 
             <label class="field" th:classappend="${#fields.hasErrors('title')} ? 'invalid'">
@@ -72,7 +72,14 @@
                 </label>
             </div>
 
-            <label class="field" th:if="${editing == null}">
+            <div th:if="${editing != null and !editing.files.isEmpty()}">
+                <h3>Текущие вложения</h3>
+                <label class="choice" th:each="file : ${editing.files}">
+                    <input type="checkbox" name="removeFiles" th:value="${file.id}">
+                    <span th:text="'Удалить ' + ${file.name}">Удалить файл</span>
+                </label>
+            </div>
+            <label class="field">
                 <span>Вложения <em class="muted">до 5 файлов по 5 МБ на сервере: png, jpg, jpeg, webp, txt, log, pdf</em></span>
                 <input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.txt,.log,.pdf">
             </label>

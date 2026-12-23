@@ -150,14 +150,24 @@ public class BugController {
     @PostMapping("/bugs/{bugId}/edit")
     public String edit(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId,
                        @RequestParam long version, @Valid @ModelAttribute("form") BugForm form,
-                       BindingResult binding, Model model, RedirectAttributes redirect) {
+                       BindingResult binding, @RequestParam(name = "files", required = false) List<MultipartFile> files,
+                       @RequestParam(name = "removeFiles", required = false) Set<UUID> removeFiles,
+                       Model model, RedirectAttributes redirect) {
         if (binding.hasErrors()) {
             BugCard card = bugService.card(user.id(), bugId);
             model.addAttribute("version", version);
             return formPage(user, card.projectId(), card, model);
         }
-        return act(bugId, redirect, () -> bugService.edit(user.id(), bugId, version, form.toDescription()),
-                "Описание обновлено");
+        try {
+            bugService.edit(user.id(), bugId, version, form.toDescription(), files, removeFiles);
+            redirect.addFlashAttribute("success", "Описание обновлено");
+            return "redirect:/bugs/" + bugId;
+        } catch (DomainException e) {
+            BugCard card = bugService.card(user.id(), bugId);
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("version", version);
+            return formPage(user, card.projectId(), card, model);
+        }
     }
 
     @PostMapping("/bugs/{bugId}/take")

@@ -106,6 +106,24 @@ public class AttachmentStorage {
         return new PathResource(path);
     }
 
+    public void deleteAfterCommit(String key) {
+        Path path = resolve(key);
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            throw new IllegalStateException("Удаление вложения требует транзакцию");
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    org.slf4j.LoggerFactory.getLogger(AttachmentStorage.class)
+                            .warn("Не удалось удалить файл вложения {}", key, e);
+                }
+            }
+        });
+    }
+
     private Path resolve(String key) {
         Path path = root.resolve(key).normalize();
         if (!path.getParent().equals(root)) {
