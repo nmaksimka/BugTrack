@@ -97,6 +97,21 @@ public class ReleaseService {
     }
 
     @Transactional
+    public void changeBlocking(UUID userId, UUID releaseId, UUID itemId, boolean blocksRelease) {
+        Release release = find(releaseId);
+        Membership me = requireManager(userId, release.getProject().getId());
+        ReleaseItem item = release.getItems().stream()
+                .filter(i -> i.getId().equals(itemId))
+                .findFirst().orElseThrow(() -> new NotFoundException("Бага нет в составе релиза"));
+        boolean before = item.isBlocksRelease();
+        item.changeBlocksRelease(blocksRelease);
+        if (before != blocksRelease) {
+            historyEntryRepository.save(new HistoryEntry(item.getBug(), me, "Блокировка релиза " + release.getVersion(),
+                    before ? "Да" : "Нет", blocksRelease ? "Да" : "Нет"));
+        }
+    }
+
+    @Transactional
     public void exclude(UUID userId, UUID releaseId, UUID itemId, String reason) {
         Release release = find(releaseId);
         Membership me = requireManager(userId, release.getProject().getId());

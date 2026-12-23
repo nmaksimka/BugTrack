@@ -76,7 +76,14 @@
                         <td>
                             <span th:replace="~{layout :: status(${i.status})}"></span>
                         </td>
-                        <td th:text="${i.blocksRelease} ? 'да' : 'нет'">да</td>
+                        <td>
+                            <span th:text="${i.blocksRelease} ? 'да' : 'нет'">да</span>
+                            <form th:if="${release.canManage and !i.excluded}"
+                                  th:action="@{/releases/{r}/items/{i}/blocking(r=${release.id}, i=${i.id})}" method="post">
+                                <input type="hidden" name="blocksRelease" th:value="${!i.blocksRelease}">
+                                <button type="submit" class="btn" th:text="${i.blocksRelease} ? 'Не блокировать' : 'Блокировать'">Изменить</button>
+                            </form>
+                        </td>
                         <td>
                             <form th:if="${release.canManage and !i.excluded}"
                                   class="inline-form"

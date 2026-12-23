@@ -70,6 +70,14 @@ public class ReleaseController {
                 () -> releaseService.addBug(user.id(), releaseId, code, blocksRelease));
     }
 
+    @PostMapping("/releases/{releaseId}/items/{itemId}/blocking")
+    public String changeBlocking(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID releaseId,
+                                 @PathVariable UUID itemId, @RequestParam boolean blocksRelease,
+                                 RedirectAttributes redirectAttributes) {
+        return act(redirectAttributes, releaseId, "Блокировка релиза обновлена",
+                () -> releaseService.changeBlocking(user.id(), releaseId, itemId, blocksRelease));
+    }
+
     @PostMapping("/releases/{releaseId}/items/{itemId}/exclude")
     public String exclude(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID releaseId,
                           @PathVariable UUID itemId, @RequestParam String reason, RedirectAttributes redirectAttributes) {

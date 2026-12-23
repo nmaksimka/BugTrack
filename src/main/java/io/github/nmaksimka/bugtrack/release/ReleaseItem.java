@@ -59,6 +59,14 @@ public class ReleaseItem extends BaseEntity {
         return !excluded;
     }
 
+    public void changeBlocksRelease(boolean value) {
+        release.requirePlanned();
+        if (excluded) {
+            throw new DomainException("Баг исключён из релиза");
+        }
+        blocksRelease = value;
+    }
+
     public Release getRelease() {
         return release;
     }
