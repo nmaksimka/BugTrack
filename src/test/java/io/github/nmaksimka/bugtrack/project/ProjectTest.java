@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -57,5 +58,15 @@ class ProjectTest {
         Membership membership = project.addMember(anna, EnumSet.of(ProjectRole.TESTER));
 
         assertThatThrownBy(() -> membership.changeRoles(Set.of())).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void cannotChangeDeadlineToSameDate() {
+        assertThatThrownBy(() -> project.changeDeadline(null)).isInstanceOf(DomainException.class);
+        LocalDate date = LocalDate.now().plusDays(2);
+        project.changeDeadline(date);
+        assertThatThrownBy(() -> project.changeDeadline(date)).isInstanceOf(DomainException.class);
+        project.changeDeadline(null);
+        assertThat(project.getDeadline()).isNull();
     }
 }
