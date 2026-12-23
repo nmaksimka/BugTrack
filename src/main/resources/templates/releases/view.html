@@ -42,7 +42,7 @@
 
         <div class="alert error"
              th:if="${release.canManage and release.obstacles > 0}"
-             th:text="'Не закрыто багов в составе: ' + ${release.obstacles} + '. Пока они открыты, релиз не выпустить'">
+             th:text="'Открытых блокирующих багов: ' + ${release.obstacles} + '. Пока они открыты, релиз не выпустить'">
             Не закрыто 2
         </div>
 

@@ -78,7 +78,8 @@ public class Release extends BaseEntity {
     public List<ReleaseItem> findObstacles() {
         return items.stream()
                 .filter(ReleaseItem::isIncluded)
-                .filter(item -> item.getBug().getStatus() != BugStatus.CLOSED)
+                .filter(ReleaseItem::isBlocksRelease)
+                .filter(item -> !item.getBug().getStatus().isFinal())
                 .toList();
     }
 
@@ -89,7 +90,7 @@ public class Release extends BaseEntity {
     public void release() {
         requirePlanned();
         if (!findObstacles().isEmpty()) {
-            throw new DomainException("В составе есть незавершённые баги");
+            throw new DomainException("В составе есть незавершённые блокирующие баги");
         }
         status = ReleaseStatus.RELEASED;
         releasedAt = Instant.now();
