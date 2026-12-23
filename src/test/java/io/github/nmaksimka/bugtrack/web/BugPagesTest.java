@@ -95,8 +95,7 @@ class BugPagesTest extends IntegrationTest {
                         .with(user(anna)).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
-        String location = created.getResponse().getRedirectedUrl();
-        assertThat(location).startsWith("/bugs/");
+        String location = createdBugLocation(created);
 
         String page = mvc.perform(get(location).with(user(anna)))
                 .andExpect(status().isOk())
@@ -114,12 +113,13 @@ class BugPagesTest extends IntegrationTest {
     void createWithMultipleFilesDisplaysAndDownloadsEach() throws Exception {
         MockMultipartFile first = new MockMultipartFile("files", "first.png", "image/png", new byte[]{1, 2});
         MockMultipartFile second = new MockMultipartFile("files", "second.webp", "image/webp", new byte[]{3, 4});
-        String location = mvc.perform(multipart("/projects/{id}/bugs", portal.getId()).file(first).file(second)
+        MvcResult created = mvc.perform(multipart("/projects/{id}/bugs", portal.getId()).file(first).file(second)
                         .param("title", "Several files")
                         .param("steps", "Open").param("expected", "OK").param("actual", "Error")
                         .param("environment", "Firefox").param("priority", "LOW").param("severity", "MINOR")
                         .with(user(anna)).with(csrf()))
-                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+                .andExpect(status().is3xxRedirection()).andReturn();
+        String location = createdBugLocation(created);
         String page = mvc.perform(get(location).with(user(anna))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("first.png")))
                 .andExpect(content().string(containsString("second.webp")))
@@ -130,6 +130,18 @@ class BugPagesTest extends IntegrationTest {
         for (String link : links) {
             mvc.perform(get(link).with(user(anna))).andExpect(status().isOk());
         }
+    }
+
+    private String createdBugLocation(MvcResult created) throws Exception {
+        String list = "/projects/" + portal.getId() + "/bugs";
+        assertThat(created.getResponse().getRedirectedUrl()).isEqualTo(list);
+        Object id = created.getFlashMap().get("createdBugId");
+        assertThat(id).isInstanceOf(UUID.class);
+        String location = "/bugs/" + id;
+        mvc.perform(get(list).flashAttrs(created.getFlashMap()).with(user(anna)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(location)));
+        return location;
     }
 
     @Test

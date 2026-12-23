@@ -98,7 +98,7 @@ public class BugController {
     public String create(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID projectId,
                          @Valid @ModelAttribute("form") BugForm form, BindingResult binding,
                          @RequestParam(name = "files", required = false) List<MultipartFile> files,
-                         Model model) {
+                         Model model, RedirectAttributes redirect) {
         if (form.priority() == null) {
             binding.rejectValue("priority", "required", "Выберите приоритет");
         }
@@ -111,7 +111,8 @@ public class BugController {
         try {
             UUID bugId = bugService.create(user.id(), projectId, form.toDescription(), form.priority(),
                     form.severity(), files);
-            return "redirect:/bugs/" + bugId;
+            redirect.addFlashAttribute("createdBugId", bugId);
+            return "redirect:/projects/" + projectId + "/bugs";
         } catch (DomainException e) {
             model.addAttribute("error", e.getMessage());
             return formPage(user, projectId, null, model);

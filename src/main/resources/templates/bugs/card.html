@@ -6,7 +6,8 @@
     <aside th:replace="~{layout :: sidebar(${project}, 'bugs')}"></aside>
     <main class="content">
         <div class="crumb">
-            <a th:href="@{/projects/{id}/bugs(id=${project.id})}" th:text="${project.name}">Веб-портал</a> · Баги
+            <a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">Веб-портал</a> ·
+            <a th:href="@{/projects/{id}/bugs(id=${project.id})}">К списку багов</a>
         </div>
         <div class="page-head">
             <div>
