@@ -16,6 +16,9 @@ import java.util.UUID;
 
 public interface BugRepository extends JpaRepository<Bug, UUID>, JpaSpecificationExecutor<Bug> {
 
+    boolean existsByProjectIdAndDeadlineAfterAndStatusNotIn(UUID projectId, java.time.LocalDate deadline,
+                                                            Collection<BugStatus> finalStatuses);
+
     @Query("select count(b) from Bug b where b.project.id = :projectId and b.status not in :finalStatuses")
     long countOpen(UUID projectId, Collection<BugStatus> finalStatuses);
 

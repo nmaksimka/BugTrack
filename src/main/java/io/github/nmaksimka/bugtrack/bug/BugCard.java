@@ -59,7 +59,7 @@ public record BugCard(
     public record TriageView(String author, TriageDecision decision, String reason, LocalDateTime decidedAt) {
     }
 
-    public record LinkView(UUID bugId, String code, String title, BugStatus status, String relation) {
+    public record LinkView(UUID linkId, LinkType type, boolean outgoing, UUID bugId, String code, String title, BugStatus status, String relation) {
     }
 
     public record Permissions(boolean edit, boolean triage, boolean takeToWork, boolean link) {

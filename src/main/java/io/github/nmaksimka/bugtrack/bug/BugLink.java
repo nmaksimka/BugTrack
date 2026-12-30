@@ -50,6 +50,10 @@ public class BugLink extends BaseEntity {
         return target;
     }
 
+    void changeType(LinkType type) {
+        this.type = type;
+    }
+
     public LinkType getType() {
         return type;
     }

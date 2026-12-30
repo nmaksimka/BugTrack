@@ -191,6 +191,7 @@
                             <span>Исполнитель</span>
                             <select name="assigneeId">
                                 <option value="">Не менять</option>
+                                <option th:if="${card.assignee != null and card.status.name() != 'IN_REVIEW'}" value="clear">Снять исполнителя</option>
                                 <option th:each="d : ${developers}" th:value="${d.membershipId}" th:text="${d.name}">Иван</option>
                             </select>
                         </label>
@@ -210,11 +211,26 @@
                 <section class="panel">
                     <h2>Связанные баги</h2>
                     <div class="empty" th:if="${card.links.isEmpty()}">Связей нет</div>
-                    <a class="link-row" th:each="l : ${card.links}" th:href="@{/bugs/{id}(id=${l.bugId})}">
+                    <th:block th:each="l : ${card.links}">
+                    <a class="link-row" th:href="@{/bugs/{id}(id=${l.bugId})}">
                         <span class="muted" th:text="${l.relation}">Связан</span>
                         <span><strong th:text="${l.code}">BT-12</strong> <span th:text="${l.title}">…</span></span>
                         <span th:replace="~{layout :: status(${l.status})}"></span>
                     </a>
+                    <form class="form" method="post" th:if="${canEditLinks and l.type.name() != 'DUPLICATE'}"
+                          th:action="@{/bugs/{id}/links/{linkId}(id=${card.id},linkId=${l.linkId})}">
+                        <label class="field">
+                            <span th:text="${l.outgoing ? card.code + ' → ' + l.code : l.code + ' → ' + card.code}"></span>
+                            <select name="type">
+                                <option th:each="t : ${linkTypes}" th:value="${t}" th:selected="${t == l.type}" th:text="${t.title}"></option>
+                            </select>
+                        </label>
+                        <div class="field-row">
+                            <button class="btn" type="submit">Изменить связь</button>
+                            <button class="btn" type="submit" name="remove" value="true">Удалить связь</button>
+                        </div>
+                    </form>
+                    </th:block>
                     <form class="form link-form" th:if="${card.can.link}" th:action="@{/bugs/{id}/links(id=${card.id})}" method="post">
                         <div class="field-row">
                             <label class="field">

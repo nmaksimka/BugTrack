@@ -124,6 +124,7 @@ public class BugController {
         BugCard card = bugService.card(user.id(), bugId);
         model.addAttribute("card", card);
         model.addAttribute("project", projectService.ref(user.id(), card.projectId()));
+        model.addAttribute("canEditLinks", bugService.canEditLinks(user.id(), bugId));
         model.addAttribute("linkTypes", EnumSet.complementOf(EnumSet.of(LinkType.DUPLICATE)));
         model.addAttribute("fix", fixService.panel(user.id(), bugId));
         boolean canPlan = planService.canPlan(user.id(), bugId);
@@ -187,6 +188,14 @@ public class BugController {
             return "redirect:/bugs/" + bugId;
         }
         return act(bugId, redirect, () -> bugService.comment(user.id(), bugId, text, files), "Комментарий добавлен");
+    }
+
+    @PostMapping("/bugs/{bugId}/links/{linkId}")
+    public String updateLink(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId,
+                             @PathVariable UUID linkId, @RequestParam LinkType type,
+                             @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes redirect) {
+        return act(bugId, redirect, () -> bugService.updateLink(user.id(), bugId, linkId, type, remove),
+                remove ? "Связь удалена" : "Связь изменена");
     }
 
     @PostMapping("/bugs/{bugId}/links")

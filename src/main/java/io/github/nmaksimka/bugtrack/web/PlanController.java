@@ -28,9 +28,18 @@ public class PlanController {
     public String change(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID bugId,
                          @RequestParam long version, @RequestParam Priority priority,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate deadline,
-                         @RequestParam(required = false) UUID assigneeId, RedirectAttributes redirectAttributes) {
+                         @RequestParam(required = false) String assigneeId, RedirectAttributes redirectAttributes) {
         try {
-            planService.change(user.id(), bugId, new PlanService.PlanCommand(version, priority, deadline, assigneeId));
+            boolean clear = "clear".equals(assigneeId);
+            UUID developer = null;
+            if (!clear && assigneeId != null && !assigneeId.isBlank()) {
+                try {
+                    developer = UUID.fromString(assigneeId);
+                } catch (IllegalArgumentException ex) {
+                    throw new DomainException("Некорректный исполнитель");
+                }
+            }
+            planService.change(user.id(), bugId, new PlanService.PlanCommand(version, priority, deadline, developer, clear));
             redirectAttributes.addFlashAttribute("success", "Plan has been changed");
         } catch (DomainException error) {
             redirectAttributes.addFlashAttribute("error", error.getMessage());

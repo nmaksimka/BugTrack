@@ -148,6 +148,10 @@ public class ProjectService {
         }
         Project project = membership.getProject();
         String before = project.getDeadline() == null ? null : project.getDeadline().toString();
+        if (deadline != null && (project.getDeadline() == null || deadline.isBefore(project.getDeadline()))
+                && bugs.existsByProjectIdAndDeadlineAfterAndStatusNotIn(projectId, deadline, FINAL_STATUSES)) {
+            throw new DomainException("Сначала перенесите сроки открытых багов, которые выходят за новый дедлайн проекта");
+        }
         project.changeDeadline(deadline);
         history.save(new ProjectHistoryEntry(project, membership, "Изменён дедлайн проекта", before,
                 deadline == null ? null : deadline.toString(), reason == null || reason.isBlank() ? null : reason.trim()));

@@ -173,6 +173,44 @@ public class BugService {
         bugs.saveAndFlush(bug);
     }
 
+    @Transactional(readOnly = true)
+    public boolean canEditLinks(UUID userId, UUID bugId) {
+        return access.require(userId, bugId).me().hasAny(ProjectRole.MANAGER, ProjectRole.TEAM_LEAD);
+    }
+
+    @Transactional
+    public void updateLink(UUID userId, UUID bugId, UUID linkId, LinkType type, boolean remove) {
+        BugAccess.Access a = access.require(userId, bugId);
+        if (!a.me().hasAny(ProjectRole.MANAGER, ProjectRole.TEAM_LEAD)) {
+            throw new ForbiddenException("Изменять связи могут руководитель и тимлид");
+        }
+        BugLink link = links.findAllFor(bugId).stream().filter(l -> linkId.equals(l.getId()))
+                .findFirst().orElseThrow(() -> new DomainException("Связь не найдена"));
+        Bug source = link.getSource();
+        Bug target = link.getTarget();
+        LinkType old = link.getType();
+        if (old == LinkType.DUPLICATE || type == LinkType.DUPLICATE) {
+            throw new DomainException("Дубликаты определяются при триаже");
+        }
+        if (remove) {
+            links.delete(link);
+        } else {
+            if (type == null || type == old) throw new DomainException("Выберите другой тип связи");
+            if (type == LinkType.BLOCKS && !source.getStatus().isFinal() && target.getStatus() == BugStatus.CLOSED) {
+                throw new DomainException("Нельзя заблокировать уже закрытый баг");
+            }
+            if (links.existsBySourceIdAndTargetIdAndType(source.getId(), target.getId(), type)) {
+                throw new DomainException("Такая связь уже есть");
+            }
+            link.changeType(type);
+        }
+        String pair = source.getCode() + " → " + target.getCode() + " · ";
+        for (Bug endpoint : List.of(source, target)) {
+            history.save(new HistoryEntry(endpoint, a.me(), remove ? "Связь удалена" : "Связь изменена",
+                    pair + old.getTitle(), remove ? null : pair + type.getTitle()));
+        }
+    }
+
     @Transactional
     public void link(UUID userId, UUID bugId, LinkType type, String targetCode) {
         if (type == LinkType.DUPLICATE) {
@@ -287,7 +325,7 @@ public class BugService {
             case REGRESSION -> outgoing ? "Регрессия после" : "Вызвал регрессию";
             case RELATED -> "Связан";
         };
-        return new BugCard.LinkView(other.getId(), other.getCode(), other.getTitle(), other.getStatus(), relation);
+        return new BugCard.LinkView(link.getId(), link.getType(), outgoing, other.getId(), other.getCode(), other.getTitle(), other.getStatus(), relation);
     }
 
     public record DownloadedFile(String name, String contentType, long size, Resource content) {

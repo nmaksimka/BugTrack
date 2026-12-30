@@ -60,7 +60,12 @@ public class PlanService {
         String before = describe(bug);
         bug.changePlan(planCommand.priority(), planCommand.deadline());
         Membership oldAssignee = bug.getAssignee();
-        if(planCommand.assigneeId() != null && (oldAssignee == null || !Objects.equals(oldAssignee.getId(), planCommand.assigneeId()))) {
+        if (planCommand.clear() && oldAssignee != null) {
+            bug.assign(null);
+            notificationService.notify(bug.getProject().getActiveMemberships().stream()
+                            .filter(m -> m.has(ProjectRole.DEVELOPER)).map(Membership::getUser).toList(),
+                    me.getUser(), "Баг доступен для работы " + bug.getCode(), BugService.link(bug));
+        } else if(planCommand.assigneeId() != null && (oldAssignee == null || !Objects.equals(oldAssignee.getId(), planCommand.assigneeId()))) {
             Membership developer = membershipRepository.findById(planCommand.assigneeId())
                     .filter(Membership::isActive)
                     .filter(membership -> membership.getProject().getId().equals(bug.getProject().getId()))
@@ -83,5 +88,5 @@ public class PlanService {
         bug.getAssignee().getUser().getName());
     }
 
-    public record PlanCommand(long version, Priority priority, LocalDate deadline, UUID assigneeId) {}
+    public record PlanCommand(long version, Priority priority, LocalDate deadline, UUID assigneeId, boolean clear) {}
 }

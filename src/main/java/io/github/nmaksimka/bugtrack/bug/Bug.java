@@ -107,6 +107,7 @@ public class Bug extends BaseEntity {
     }
 
     public void accept(Priority priority, Severity severity, LocalDate deadline, Membership assignee) {
+        checkDeadline(deadline);
         requireStatus(BugStatus.NEW);
         this.priority = priority;
         this.severity = severity;
@@ -139,6 +140,10 @@ public class Bug extends BaseEntity {
             throw new DomainException("Назначить исполнителя можно только принятому багу");
         }
         assignee = developer;
+        if (developer == null) {
+            status = BugStatus.ASSIGNED;
+            returned = false;
+        }
         touch();
     }
 
@@ -177,7 +182,14 @@ public class Bug extends BaseEntity {
         touch();
     }
 
+    private void checkDeadline(LocalDate date) {
+        if (date != null && getProject().getDeadline() != null && date.isAfter(getProject().getDeadline())) {
+            throw new DomainException("Срок исправления не может быть позже дедлайна проекта " + getProject().getDeadline());
+        }
+    }
+
     public void changePlan(Priority priority, LocalDate deadline) {
+        checkDeadline(deadline);
         requireNotFinal();
         this.priority = priority;
         this.deadline = deadline;

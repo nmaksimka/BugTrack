@@ -165,4 +165,40 @@ class BugTest {
         return new BugDescription("Не сохраняется профиль", null, "Открыть профиль → сохранить",
                 "Сохранено", "Не сохранено", "Windows 11 · Chrome");
     }
+
+    @Test
+    void removingDeveloperMakesStartedBugAvailableAgain() {
+        Bug bug = newBug();
+        bug.accept(Priority.LOW, Severity.MINOR, null, developer);
+        bug.startWork(developer);
+        bug.assign(null);
+        assertThat(bug.getAssignee()).isNull();
+        assertThat(bug.canBeTakenBy(otherDeveloper)).isTrue();
+        bug.startWork(otherDeveloper);
+        assertThat(bug.getAssignee()).isEqualTo(otherDeveloper);
+    }
+
+    @Test
+    void changingLinkKeepsDirection() {
+        Bug source = newBug();
+        Bug target = newBug();
+        BugLink link = new BugLink(source, target, LinkType.RELATED);
+        link.changeType(LinkType.BLOCKS);
+        assertThat(link.getSource()).isEqualTo(source);
+        assertThat(link.getTarget()).isEqualTo(target);
+        assertThat(link.getType()).isEqualTo(LinkType.BLOCKS);
+    }
+
+    @Test
+    void deadlineCanMatchButNotExceedProjectDeadline() {
+        LocalDate limit = LocalDate.now().plusDays(5);
+        project.changeDeadline(limit);
+        Bug bug = newBug();
+        assertThatThrownBy(() -> bug.accept(Priority.LOW, Severity.MINOR, limit.plusDays(1), developer))
+                .isInstanceOf(DomainException.class);
+        bug.accept(Priority.LOW, Severity.MINOR, limit, developer);
+        assertThatThrownBy(() -> bug.changePlan(Priority.LOW, limit.plusDays(1)))
+                .isInstanceOf(DomainException.class);
+        assertThat(bug.getDeadline()).isEqualTo(limit);
+    }
 }
